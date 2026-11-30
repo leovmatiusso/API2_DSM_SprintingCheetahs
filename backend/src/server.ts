@@ -14,6 +14,7 @@ import { createManutencoesRouter } from "./manutencoes.js";
 import { createOrdensRouter, ensureOsReportSchema, ensureOsVerificationSchema } from "./ordens.js";
 import { createOsExclusaoRouter } from "./os_exclusao.js";
 import { createOsResumoRouter, ensureOsResumoSchema } from "./os_resumo.js";
+import { ensureAnexoRelatorioSchema } from "./anexos_comum.js";
 import { createHistoricoRouter } from "./historico.js";
 import { createDataFiltroRouter } from "./data_filtro.js";
 
@@ -56,6 +57,13 @@ app.use(
   }),
 );
 app.use(express.json({ limit: "25mb" }));
+
+// Respostas da API dependem do usuário e do estado atual do banco: o navegador
+// não deve guardá-las (uma resposta antiga em cache impedia abrir a O.S.).
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 
 // Sessões são deliberadamente temporárias: dados de negócio permanecem no MySQL.
 const sessions = new Map<string, string>();
@@ -946,6 +954,7 @@ async function startServer() {
     await ensureOsReportSchema();
     await ensureOsVerificationSchema();
     await ensureOsResumoSchema();
+    await ensureAnexoRelatorioSchema();
     app.listen(PORT, () => {
       console.log(`Backend Express rodando em http://localhost:${PORT}`);
     });

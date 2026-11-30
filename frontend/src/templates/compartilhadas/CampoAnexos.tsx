@@ -2,6 +2,9 @@ import { useRef } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { File as ArquivoIcone, Link, Upload, X } from "lucide-react";
 
+import { adicionarAnexos, excluirAnexo } from "@/api";
+import type { ItemComAnexos } from "@/api";
+
 export interface AnexoForm {
   id: number;
   nome: string;
@@ -9,7 +12,14 @@ export interface AnexoForm {
   arquivo: File;
 }
 
-function formatarTamanho(bytes: number): string {
+// Anexo já salvo no banco (exibido na edição)
+export interface AnexoExistente {
+  id: string;
+  nome: string;
+  tamanho: number;
+}
+
+export function formatarTamanho(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace(".", ",")} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
@@ -45,15 +55,35 @@ export function anexosParaPayload(anexos: AnexoForm[]) {
   );
 }
 
+// Usado ao salvar a edição: envia os PDFs novos e exclui os removidos.
+export async function salvarAnexosEdicao(
+  item: ItemComAnexos,
+  id: string | number,
+  novos: AnexoForm[],
+  removidos: string[],
+) {
+  for (const anexoId of removidos) {
+    await excluirAnexo(item, id, anexoId);
+  }
+  if (novos.length) {
+    await adicionarAnexos(item, id, await anexosParaPayload(novos));
+  }
+}
+
 // Lista de anexos + botão Upload (somente PDF). "acoes" aparece à direita do Upload.
+// Na edição, "existentes" lista os anexos já salvos, que podem ser removidos.
 export default function CampoAnexos({
   anexos,
   onChange,
   acoes,
+  existentes = [],
+  onRemoverExistente,
 }: {
   anexos: AnexoForm[];
   onChange: (anexos: AnexoForm[]) => void;
   acoes?: ReactNode;
+  existentes?: AnexoExistente[];
+  onRemoverExistente?: (id: string) => void;
 }) {
   const inputArquivo = useRef<HTMLInputElement>(null);
 
@@ -85,6 +115,28 @@ export default function CampoAnexos({
         Anexos
         <span className="text-text-muted text-xs font-normal">(opcional)</span>
       </div>
+
+      {existentes.map((anexo) => (
+        <div
+          key={`existente-${anexo.id}`}
+          className="flex min-h-[34px] items-center gap-3 py-1 text-sm"
+        >
+          <ArquivoIcone size={18} className="text-text-muted shrink-0" />
+          <span className="text-text min-w-0 truncate">{anexo.nome}</span>
+          <span className="text-text-muted ml-6 shrink-0 text-xs">{formatarTamanho(anexo.tamanho)}</span>
+          {onRemoverExistente && (
+            <button
+              type="button"
+              className="text-text-muted shrink-0 cursor-pointer p-1 hover:text-red-500"
+              onClick={() => onRemoverExistente(anexo.id)}
+              aria-label={`Excluir ${anexo.nome}`}
+              title="Excluir anexo"
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
+      ))}
 
       {anexos.map((anexo) => (
         <div

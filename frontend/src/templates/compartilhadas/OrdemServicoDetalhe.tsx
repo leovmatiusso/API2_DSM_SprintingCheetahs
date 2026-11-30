@@ -39,6 +39,8 @@ import SeletorPrioridade from "../compartilhadas/SeletorPrioridade";
 import type { PrioridadeValor } from "../compartilhadas/SeletorPrioridade";
 import CampoEquipamentos, { equipamentosParaPayload, nomeEquipamento } from "../compartilhadas/CampoEquipamentos";
 import type { EquipamentoForm } from "../compartilhadas/CampoEquipamentos";
+import CampoAnexos, { salvarAnexosEdicao } from "./CampoAnexos";
+import type { AnexoForm } from "./CampoAnexos";
 
 import {
   PRIORIDADE_CLASSE,
@@ -275,6 +277,8 @@ export default function OrdemServicoDetalhe() {
   const [dataLimiteEdit, setDataLimiteEdit] = useState("");
   const [timeResponsavelIdEdit, setTimeResponsavelIdEdit] = useState("");
   const [equipamentosEdit, setEquipamentosEdit] = useState<EquipamentoForm[]>([]);
+  const [anexosNovosEdit, setAnexosNovosEdit] = useState<AnexoForm[]>([]);
+  const [anexosRemovidosEdit, setAnexosRemovidosEdit] = useState<string[]>([]);
   const [times, setTimes] = useState<{ id: string; nome_time: string }[]>([]);
   const [carregandoTimes, setCarregandoTimes] = useState(false);
 
@@ -455,6 +459,9 @@ export default function OrdemServicoDetalhe() {
         }))
       );
     }
+    setAnexosNovosEdit([]);
+    setAnexosRemovidosEdit([]);
+    setErroEdicao(null);
     setModalEdicaoAberto(true);
     
     if (podeAlterarTimeResponsavel && times.length === 0) {
@@ -492,6 +499,7 @@ export default function OrdemServicoDetalhe() {
         id_time_responsavel: timeResponsavelIdEdit,
         equipamentos: equipamentosParaPayload(equipamentosEdit),
       });
+      await salvarAnexosEdicao("os", osId, anexosNovosEdit, anexosRemovidosEdit);
 
       window.dispatchEvent(new Event("notifications:refresh"));
 
@@ -926,11 +934,9 @@ export default function OrdemServicoDetalhe() {
                   Anexos
                 </div>
 
-                {ordem.anexos.filter((anexo) => anexo.tipo.toLowerCase().split(";")[0] !== "application/pdf").length ? (
+                {ordem.anexos.length ? (
                   <ul className="m-0 list-none space-y-3 p-0">
-                    {ordem.anexos
-                      .filter((anexo) => anexo.tipo.toLowerCase().split(";")[0] !== "application/pdf")
-                      .map((anexo) => (
+                    {ordem.anexos.map((anexo) => (
                       <li
                         key={anexo.id}
                         className="text-text-muted flex items-center gap-3 text-sm"
@@ -1337,6 +1343,14 @@ export default function OrdemServicoDetalhe() {
               <div>
                 <CampoEquipamentos value={equipamentosEdit} onChange={setEquipamentosEdit} />
               </div>
+
+              {/* ANEXOS: incluir novos PDFs ou excluir os já salvos */}
+              <CampoAnexos
+                anexos={anexosNovosEdit}
+                onChange={setAnexosNovosEdit}
+                existentes={(ordem?.anexos ?? []).filter((anexo) => !anexosRemovidosEdit.includes(anexo.id))}
+                onRemoverExistente={(id) => setAnexosRemovidosEdit((atuais) => [...atuais, id])}
+              />
 
               <div className="mt-6 flex justify-end gap-3">
                 <Button

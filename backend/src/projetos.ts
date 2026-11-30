@@ -3,6 +3,7 @@ import type { RequestHandler } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { pool } from "./db.js";
+import { excluirAnexo, inserirAnexos, listarAnexos, validarAnexos } from "./anexos_comum.js";
 import type { Role, User } from "./users.js";
 import { SELECT_OS, filtroVisibilidadeOS, mapOS } from "./os_comum.js";
 import { isCriticalPriority, shouldNotifyCriticalPriority } from "./os_fluxo.js";
@@ -139,7 +140,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
       const [existentes] = await pool.execute<RowDataPacket[]>(
         `SELECT anexo_id, nome_anexo, conteudo_arquivo
            FROM anexo
-          WHERE projeto_id = ? AND LOWER(anexo_tipo) = 'application/pdf'
+          WHERE projeto_id = ? AND relatorio = TRUE
           ORDER BY data_anexo DESC, anexo_id DESC LIMIT 1`,
         [projetoId],
       );
@@ -291,13 +292,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
       const p = rows[0];
       if (!p) return res.status(404).json({ message: "Projeto não encontrado." });
 
-      const [anexos] = await pool.execute<RowDataPacket[]>(
-        `SELECT anexo_id, nome_anexo, anexo_tipo, anexo_tamanho
-           FROM anexo
-          WHERE projeto_id = ?
-          ORDER BY anexo_id`,
-        [projetoId],
-      );
+      const anexos = await listarAnexos("projeto", projetoId);
 
       const filtroOS = filtroVisibilidadeOS(user);
       const [ordens] = await pool.execute<RowDataPacket[]>(
@@ -316,12 +311,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
           data_vencimento_contrato: p.data_vencimento_contrato as string | null,
           data_limite: (p.data_limite as string | null) ?? null,
           vendedor: (p.vendedor_nome as string | null) ?? null,
-          anexos: anexos.map((a) => ({
-            id: String(a.anexo_id),
-            nome: a.nome_anexo as string,
-            tipo: a.anexo_tipo as string,
-            tamanho: Number(a.anexo_tamanho ?? 0),
-          })),
+          anexos,
           ordens: ordens.map(mapOS),
         },
       });
@@ -671,6 +661,63 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
     } catch (error) {
       console.error("Erro ao editar projeto:", error);
       return res.status(500).json({ message: "Não foi possível atualizar o projeto." });
+    }
+  });
+
+
+  // ---------------------------------------------------
+  // Anexos (incluir/excluir na edição)
+  // ---------------------------------------------------
+  async function itemVisivel(user: User, id: string): Promise<boolean> {
+    if (!/^\d+$/.test(id)) return false;
+    const filtro = filtroProjeto(user);
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      `SELECT 1 FROM projetos p WHERE p.projeto_id = ? AND ${filtro.sql} LIMIT 1`,
+      [id, ...filtro.params],
+    );
+    return rows.length > 0;
+  }
+
+  router.post("/:projetoId/anexos", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+    const id = String(req.params.projetoId);
+    const arquivos = validarAnexos(req.body?.anexos);
+    if (typeof arquivos === "string") return res.status(400).json({ message: arquivos });
+    if (!arquivos.length) return res.status(400).json({ message: "Selecione ao menos um PDF." });
+
+    try {
+      if (!(await itemVisivel(res.locals.user as User, id))) {
+        return res.status(404).json({ message: "Projeto não encontrado." });
+      }
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
+        await inserirAnexos(connection, "projeto", id, arquivos, (res.locals.user as User).id);
+        await connection.commit();
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
+      return res.status(201).json({ message: "Anexos adicionados com sucesso." });
+    } catch (error) {
+      console.error("Erro ao adicionar anexos:", error);
+      return res.status(500).json({ message: "Não foi possível adicionar os anexos." });
+    }
+  });
+
+  router.delete("/:projetoId/anexos/:anexoId", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+    const id = String(req.params.projetoId);
+    try {
+      if (!(await itemVisivel(res.locals.user as User, id))) {
+        return res.status(404).json({ message: "Projeto não encontrado." });
+      }
+      const excluido = await excluirAnexo("projeto", id, String(req.params.anexoId));
+      if (!excluido) return res.status(404).json({ message: "Anexo não encontrado." });
+      return res.json({ message: "Anexo excluído com sucesso." });
+    } catch (error) {
+      console.error("Erro ao excluir anexo:", error);
+      return res.status(500).json({ message: "Não foi possível excluir o anexo." });
     }
   });
 

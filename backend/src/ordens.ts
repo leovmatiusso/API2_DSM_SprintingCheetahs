@@ -6,6 +6,7 @@ import { pool } from "./db.js";
 import type { Role, User } from "./users.js";
 import { isCriticalPriority, isTimeMonitoramento, validarTransicaoOS } from "./os_fluxo.js";
 import { buscarAprovacaoPendente } from "./os_resumo.js";
+import { excluirAnexo, inserirAnexos, listarAnexos, validarAnexos } from "./anexos_comum.js";
 import { PERFIS_DE_TIME, SELECT_OS, filtroVisibilidadeOS, mapOS, podeVerOS } from "./os_comum.js";
 import {
   buildOSCreatedNotificationMessage,
@@ -292,7 +293,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
           `SELECT anexo_id, nome_anexo, anexo_tipo, anexo_tamanho,
                   DATE_FORMAT(data_anexo, '%d/%m/%Y %H:%i') AS data_envio
              FROM anexo
-            WHERE os_id = ? AND LOWER(anexo_tipo) = 'application/pdf'
+            WHERE os_id = ? AND relatorio = TRUE
             ORDER BY data_anexo DESC, anexo_id DESC`,
           [String(req.params.osId)],
         );
@@ -353,9 +354,9 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
       try {
         const [result] = await pool.execute<ResultSetHeader>(
           `INSERT INTO anexo
-            (os_id, id_usuario_envio, nome_anexo, anexo_tipo, anexo_tamanho,
+            (os_id, id_usuario_envio, relatorio, nome_anexo, anexo_tipo, anexo_tamanho,
              manutencao_id, projeto_id, conteudo_arquivo)
-           VALUES (?, ?, ?, 'application/pdf', ?, NULL, NULL, ?)`,
+           VALUES (?, ?, TRUE, ?, 'application/pdf', ?, NULL, NULL, ?)`,
           [String(req.params.osId), (res.locals.user as User).id, nome, file.size, file.buffer],
         );
         return res.status(201).json({
@@ -378,7 +379,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         const [rows] = await pool.execute<RowDataPacket[]>(
           `SELECT nome_anexo, conteudo_arquivo
              FROM anexo
-            WHERE anexo_id = ? AND os_id = ? AND LOWER(anexo_tipo) = 'application/pdf'
+            WHERE anexo_id = ? AND os_id = ? AND relatorio = TRUE
             LIMIT 1`,
           [String(req.params.relatorioId), String(req.params.osId)],
         );
@@ -464,13 +465,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         [os.os_id],
       );
 
-      const [anexos] = await pool.execute<RowDataPacket[]>(
-        `SELECT anexo_id, nome_anexo, anexo_tipo, anexo_tamanho
-           FROM anexo
-          WHERE os_id = ?
-          ORDER BY anexo_id`,
-        [os.os_id],
-      );
+      const anexos = await listarAnexos("os", os.os_id as number);
 
       const [verificacoes] = await pool.execute<RowDataPacket[]>(
         `SELECT v.resultado,
@@ -548,12 +543,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
             nome: e.nome_equipamento as string,
             quantidade: Number(e.quantidade),
           })),
-          anexos: anexos.map((a) => ({
-            id: String(a.anexo_id),
-            nome: a.nome_anexo as string,
-            tipo: a.anexo_tipo as string,
-            tamanho: Number(a.anexo_tamanho ?? 0),
-          })),
+          anexos,
         },
       });
     } catch (error) {
@@ -986,6 +976,45 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
       return res.status(500).json({ message: "Não foi possível atualizar a ordem de serviço." });
     }
   });
+
+  // ---------------------------------------------------
+  // Anexos da O.S. (incluir/excluir na edição)
+  // ---------------------------------------------------
+  router.post("/:osId/anexos", requireRole(...PERFIS_COM_SUPER), requireAccessibleOS, async (req, res) => {
+    const arquivos = validarAnexos(req.body?.anexos);
+    if (typeof arquivos === "string") return res.status(400).json({ message: arquivos });
+    if (!arquivos.length) return res.status(400).json({ message: "Selecione ao menos um PDF." });
+
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      await inserirAnexos(connection, "os", String(req.params.osId), arquivos, (res.locals.user as User).id);
+      await connection.commit();
+      return res.status(201).json({ message: "Anexos adicionados com sucesso." });
+    } catch (error) {
+      await connection.rollback();
+      console.error("Erro ao anexar arquivos na O.S.:", error);
+      return res.status(500).json({ message: "Não foi possível adicionar os anexos." });
+    } finally {
+      connection.release();
+    }
+  });
+
+  router.delete(
+    "/:osId/anexos/:anexoId",
+    requireRole(...PERFIS_COM_SUPER),
+    requireAccessibleOS,
+    async (req, res) => {
+      try {
+        const excluido = await excluirAnexo("os", String(req.params.osId), String(req.params.anexoId));
+        if (!excluido) return res.status(404).json({ message: "Anexo não encontrado." });
+        return res.json({ message: "Anexo excluído com sucesso." });
+      } catch (error) {
+        console.error("Erro ao excluir anexo da O.S.:", error);
+        return res.status(500).json({ message: "Não foi possível excluir o anexo." });
+      }
+    },
+  );
 
   router.put("/:osId/status", requireRole(...PERFIS_COM_SUPER), async (req, res) => {
     const user = res.locals.user as User;
