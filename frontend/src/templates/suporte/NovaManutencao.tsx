@@ -91,6 +91,7 @@ export default function NovaManutencao() {
         anexos: await anexosParaPayload(anexos),
       });
 
+      window.dispatchEvent(new Event("notifications:refresh"));
       // abre a manutenção criada, onde as O.S. podem ser atribuídas
       navigate(`/manutencoes-totais/${resposta.manutencao.manutencao_id}`);
     } catch (error) {

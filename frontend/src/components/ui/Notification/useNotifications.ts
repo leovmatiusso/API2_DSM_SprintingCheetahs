@@ -1,7 +1,7 @@
 import { createElement, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { getNotificacoes, marcarNotificacaoComoLida } from "@/api";
+import { excluirNotificacao, getNotificacoes, marcarNotificacaoComoLida } from "@/api";
 import NotificationToast from "./NotificationToast";
 import type { NotificationType } from "./notification.config";
 
@@ -42,10 +42,13 @@ function saveSeenIds(userId: string, ids: Set<string>) {
 function getNotificationType(item: Awaited<ReturnType<typeof getNotificacoes>>["notificacoes"][number]): NotificationType {
   if (item.projeto_id) return "novoProjeto";
   if (item.manutencao_id) return "novaManutencao";
-  if (item.titulo === "Ordem de Serviço concluída") return "osConcluida";
-  if (item.titulo === "Ordem de Serviço bloqueada") return "osBloqueada";
-  if (item.titulo === "O.S. aguardando revisão") return "osRevisao";
-  if (item.titulo.toLowerCase().includes("ordem de serviço")) return "novaOS";
+  const title = item.titulo.toLowerCase();
+  if (title === "ordem de serviço concluída".toLowerCase()) return "osConcluida";
+  if (title === "ordem de serviço bloqueada".toLowerCase()) return "osBloqueada";
+  if (title === "o.s. aguardando revisão") return "osRevisao";
+  if (title === "o.s. aguardando verificação") return "osVerificacao";
+  if (title === "ordem de serviço excluída".toLowerCase()) return "danger";
+  if (title.startsWith("nova ordem de serviço")) return "novaOS";
   return "success";
 }
 
@@ -59,10 +62,12 @@ function getToastTitle(item: Awaited<ReturnType<typeof getNotificacoes>>["notifi
       return "Ordem de Serviço bloqueada";
     case "osRevisao":
       return "O.S. aguardando revisão";
+    case "osVerificacao":
+      return "O.S. aguardando verificação";
     case "novoProjeto":
-      return "Novo projeto criado";
+      return item.titulo || "Novo projeto";
     case "novaManutencao":
-      return "Nova manutenção criada";
+      return item.titulo || "Nova manutenção";
     default:
       return item.titulo || "Nova notificação";
   }
@@ -84,11 +89,6 @@ function getToastDescription(item: Awaited<ReturnType<typeof getNotificacoes>>["
     return item.os_titulo
       ? `A O.S. ${item.os_titulo} foi bloqueada.`
       : "Uma Ordem de Serviço foi bloqueada.";
-  }
-  if (type === "novaManutencao") {
-    return item.manutencao_resumo
-      ? `Uma nova manutenção foi criada: ${item.manutencao_resumo}.`
-      : "Uma nova manutenção foi criada.";
   }
   return item.mensagem || "Uma nova notificação foi recebida.";
 }
@@ -233,12 +233,32 @@ export function useNotifications(userId: string | null) {
     );
   }, []);
 
+  const deleteNotification = useCallback(async (notificationId: string) => {
+    const removed = notifications.find((notification) => notification.id === notificationId);
+    if (!removed) return;
+
+    setNotifications((current) =>
+      current.filter((notification) => notification.id !== notificationId),
+    );
+
+    try {
+      await excluirNotificacao(notificationId);
+      seenState.current.ids.delete(notificationId);
+      if (seenState.current.userId) {
+        saveSeenIds(seenState.current.userId, seenState.current.ids);
+      }
+    } catch {
+      await refresh();
+    }
+  }, [notifications, refresh]);
+
   return {
     notifications,
     hasUnread: notifications.some((notification) => !notification.read),
     loading,
     markAsRead,
     markAllAsRead,
+    deleteNotification,
     refresh,
   };
 }

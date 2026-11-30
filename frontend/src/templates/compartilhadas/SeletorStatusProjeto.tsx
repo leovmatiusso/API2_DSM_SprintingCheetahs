@@ -37,6 +37,7 @@ export default function SeletorStatusProjeto({
     setErro(null);
     try {
       await atualizarStatusProjeto(projetoId, novoStatus);
+      window.dispatchEvent(new Event("notifications:refresh"));
     } catch (error) {
       onStatusChange(statusAnterior);
       setErro(error instanceof Error ? error.message : "Não foi possível atualizar o status do projeto.");
