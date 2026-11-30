@@ -25,6 +25,8 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 
+import CampoAnexos, { salvarAnexosEdicao } from "./CampoAnexos";
+import type { AnexoForm } from "./CampoAnexos";
 import DetalhePainel from "./DetalhePainel";
 import OrdensDoItem from "./OrdensDoItem";
 import { PRIORIDADE_LABEL, formatarData } from "./osEstilos";
@@ -59,6 +61,8 @@ export default function ManutencaoDetalhe() {
   const [dataInicioProblema, setDataInicioProblema] = useState("");
   const [dataLimite, setDataLimite] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [anexosNovos, setAnexosNovos] = useState<AnexoForm[]>([]);
+  const [anexosRemovidos, setAnexosRemovidos] = useState<string[]>([]);
 
   // Listas auxiliares
   const [projetos, setProjetos] = useState<{ id_projeto: number; nome: string }[]>([]);
@@ -100,6 +104,9 @@ export default function ManutencaoDetalhe() {
   }, [manutencaoId]);
 
   const abrirModalEdicao = async () => {
+    setAnexosNovos([]);
+    setAnexosRemovidos([]);
+    setErroEdicao(null);
     setModalAberto(true);
     if (projetos.length === 0) {
       setCarregandoAux(true);
@@ -136,6 +143,7 @@ export default function ManutencaoDetalhe() {
         data_limite: dataLimite,
         descricao_situacao: descricao.trim(),
       });
+      await salvarAnexosEdicao("manutencoes", manutencaoId, anexosNovos, anexosRemovidos);
       window.dispatchEvent(new Event("notifications:refresh"));
 
       const resposta = await getManutencao(manutencaoId);
@@ -365,6 +373,14 @@ export default function ManutencaoDetalhe() {
                   required
                 />
               </div>
+
+              {/* ANEXOS: incluir novos PDFs ou excluir os já salvos */}
+              <CampoAnexos
+                anexos={anexosNovos}
+                onChange={setAnexosNovos}
+                existentes={(manutencao?.anexos ?? []).filter((anexo) => !anexosRemovidos.includes(anexo.id))}
+                onRemoverExistente={(id) => setAnexosRemovidos((atuais) => [...atuais, id])}
+              />
 
               {/* BOTÕES DE AÇÃO */}
               <div className="mt-6 flex justify-end gap-3">

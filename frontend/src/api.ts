@@ -31,7 +31,9 @@ async function request<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
+  // "no-store": nunca reaproveita respostas antigas guardadas no cache do navegador.
   const response = await fetch(`${API_URL}${path}`, {
+    cache: "no-store",
     ...options,
     headers,
   });
@@ -434,6 +436,40 @@ export function abrirAnexoProjeto(
     `/projetos/${encodeURIComponent(projetoId)}/anexos/${encodeURIComponent(anexo.id)}`,
     anexo,
   );
+}
+
+// =====================================================
+// ANEXOS NA EDIÇÃO (projeto, manutenção e O.S.)
+// =====================================================
+
+export type ItemComAnexos = "projetos" | "manutencoes" | "os";
+
+export interface AnexoPayload {
+  nome_anexo: string;
+  anexo_tipo: string;
+  anexo_tamanho: number;
+  conteudo_arquivo_base64: string;
+}
+
+export function adicionarAnexos(
+  item: ItemComAnexos,
+  id: string | number,
+  anexos: AnexoPayload[],
+): Promise<{ message: string }> {
+  return request(`/${item}/${encodeURIComponent(id)}/anexos`, {
+    method: "POST",
+    body: JSON.stringify({ anexos }),
+  });
+}
+
+export function excluirAnexo(
+  item: ItemComAnexos,
+  id: string | number,
+  anexoId: string,
+): Promise<{ message: string }> {
+  return request(`/${item}/${encodeURIComponent(id)}/anexos/${encodeURIComponent(anexoId)}`, {
+    method: "DELETE",
+  });
 }
 
 export { API_URL };

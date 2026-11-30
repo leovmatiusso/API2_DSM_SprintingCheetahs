@@ -1,11 +1,18 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "@/components/navigation/Sidebar/Sidebar";
 import Navbar from "@/components/navigation/Navbar/Navbar"
 import { Toaster } from 'sonner';
 
 export default function MainLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const { pathname } = useLocation();
+
+  // Toda tela nova (ex.: abrir uma O.S. a partir da manutenção) começa do topo,
+  // em vez de herdar a rolagem da tela anterior.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <div className="bg-bg-secondary text-text flex min-h-screen @container">

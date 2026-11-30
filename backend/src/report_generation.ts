@@ -355,9 +355,9 @@ export async function persistirRelatorio(
   const nome = `relatorio_${tipo}_${id}_${Date.now()}.pdf`;
   const [result] = await executor.execute<ResultSetHeader>(
     `INSERT INTO anexo
-      (os_id, id_usuario_envio, nome_anexo, anexo_tipo, anexo_tamanho,
+      (os_id, id_usuario_envio, relatorio, nome_anexo, anexo_tipo, anexo_tamanho,
        manutencao_id, projeto_id, conteudo_arquivo)
-     VALUES (NULL, ?, ?, 'application/pdf', ?, ?, ?, ?)`,
+     VALUES (NULL, ?, TRUE, ?, 'application/pdf', ?, ?, ?, ?)`,
     [
       usuarioId ? Number(usuarioId) : null,
       nome,

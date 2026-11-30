@@ -3,6 +3,7 @@ import type { RequestHandler } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { pool } from "./db.js";
+import { excluirAnexo, inserirAnexos, listarAnexos, validarAnexos } from "./anexos_comum.js";
 import type { Role, User } from "./users.js";
 import { SELECT_OS, filtroVisibilidadeOS, mapOS, statusDoItem } from "./os_comum.js";
 import { isCriticalPriority, shouldNotifyCriticalPriority } from "./os_fluxo.js";
@@ -132,7 +133,7 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
       const [existentes] = await pool.execute<RowDataPacket[]>(
         `SELECT anexo_id, nome_anexo, conteudo_arquivo
            FROM anexo
-          WHERE manutencao_id = ? AND LOWER(anexo_tipo) = 'application/pdf'
+          WHERE manutencao_id = ? AND relatorio = TRUE
           ORDER BY data_anexo DESC, anexo_id DESC LIMIT 1`,
         [manutencaoId],
       );
@@ -218,13 +219,7 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
       const m = rows[0];
       if (!m) return res.status(404).json({ message: "Manutenção não encontrada." });
 
-      const [anexos] = await pool.execute<RowDataPacket[]>(
-        `SELECT anexo_id, nome_anexo, anexo_tipo, anexo_tamanho
-           FROM anexo
-          WHERE manutencao_id = ?
-          ORDER BY anexo_id`,
-        [manutencaoId],
-      );
+      const anexos = await listarAnexos("manutencao", manutencaoId);
 
       const filtroOS = filtroVisibilidadeOS(user);
       const [ordens] = await pool.execute<RowDataPacket[]>(
@@ -246,12 +241,7 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
               : { id: String(m.projeto_id), nome: m.projeto_nome as string },
           descricao: (m.descricao_situacao as string | null) ?? "",
           data_inicio_problema: m.data_inicio_problema as string | null,
-          anexos: anexos.map((a) => ({
-            id: String(a.anexo_id),
-            nome: a.nome_anexo as string,
-            tipo: a.anexo_tipo as string,
-            tamanho: Number(a.anexo_tamanho ?? 0),
-          })),
+          anexos,
           ordens: ordens.map(mapOS),
         },
       });
@@ -633,6 +623,63 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
     } catch (error) {
       console.error("Erro ao editar manutenção:", error);
       return res.status(500).json({ message: "Não foi possível atualizar a manutenção." });
+    }
+  });
+
+
+  // ---------------------------------------------------
+  // Anexos (incluir/excluir na edição)
+  // ---------------------------------------------------
+  async function itemVisivel(user: User, id: string): Promise<boolean> {
+    if (!/^\d+$/.test(id)) return false;
+    const filtro = filtroManutencao(user);
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      `SELECT 1 FROM manutencoes m WHERE m.manutencao_id = ? AND ${filtro.sql} LIMIT 1`,
+      [id, ...filtro.params],
+    );
+    return rows.length > 0;
+  }
+
+  router.post("/:manutencaoId/anexos", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+    const id = String(req.params.manutencaoId);
+    const arquivos = validarAnexos(req.body?.anexos);
+    if (typeof arquivos === "string") return res.status(400).json({ message: arquivos });
+    if (!arquivos.length) return res.status(400).json({ message: "Selecione ao menos um PDF." });
+
+    try {
+      if (!(await itemVisivel(res.locals.user as User, id))) {
+        return res.status(404).json({ message: "Manutenção não encontrada." });
+      }
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
+        await inserirAnexos(connection, "manutencao", id, arquivos, (res.locals.user as User).id);
+        await connection.commit();
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
+      return res.status(201).json({ message: "Anexos adicionados com sucesso." });
+    } catch (error) {
+      console.error("Erro ao adicionar anexos:", error);
+      return res.status(500).json({ message: "Não foi possível adicionar os anexos." });
+    }
+  });
+
+  router.delete("/:manutencaoId/anexos/:anexoId", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+    const id = String(req.params.manutencaoId);
+    try {
+      if (!(await itemVisivel(res.locals.user as User, id))) {
+        return res.status(404).json({ message: "Manutenção não encontrada." });
+      }
+      const excluido = await excluirAnexo("manutencao", id, String(req.params.anexoId));
+      if (!excluido) return res.status(404).json({ message: "Anexo não encontrado." });
+      return res.json({ message: "Anexo excluído com sucesso." });
+    } catch (error) {
+      console.error("Erro ao excluir anexo:", error);
+      return res.status(500).json({ message: "Não foi possível excluir o anexo." });
     }
   });
 

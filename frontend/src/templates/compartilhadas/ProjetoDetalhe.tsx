@@ -21,6 +21,8 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 
+import CampoAnexos, { salvarAnexosEdicao } from "./CampoAnexos";
+import type { AnexoForm } from "./CampoAnexos";
 import DetalhePainel from "./DetalhePainel";
 import OrdensDoItem from "./OrdensDoItem";
 import SeletorStatusProjeto from "./SeletorStatusProjeto";
@@ -54,6 +56,8 @@ export default function ProjetoDetalhe() {
   const [dataVencimento, setDataVencimento] = useState("");
   const [dataLimite, setDataLimite] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [anexosNovos, setAnexosNovos] = useState<AnexoForm[]>([]);
+  const [anexosRemovidos, setAnexosRemovidos] = useState<string[]>([]);
 
   // Listas auxiliares para selects do modal
   const [vendedores, setVendedores] = useState<{ id_usuario: number; nome: string }[]>([]);
@@ -98,6 +102,9 @@ export default function ProjetoDetalhe() {
   }, [projetoId]);
 
   const abrirModalEdicao = async () => {
+    setAnexosNovos([]);
+    setAnexosRemovidos([]);
+    setErroEdicao(null);
     setModalAberto(true);
     if (vendedores.length === 0) {
       setCarregandoVendedores(true);
@@ -137,6 +144,7 @@ export default function ProjetoDetalhe() {
       };
 
       await atualizarProjeto(projetoId, dadosAtualizadosPayload);
+      await salvarAnexosEdicao("projetos", projetoId, anexosNovos, anexosRemovidos);
       window.dispatchEvent(new Event("notifications:refresh"));
 
       const resposta = await getProjeto(projetoId);
@@ -390,6 +398,14 @@ export default function ProjetoDetalhe() {
                   placeholder="Descreva a solicitação, o que precisa ser desenvolvido e demais informações relevantes..."
                 />
               </div>
+
+              {/* ANEXOS: incluir novos PDFs ou excluir os já salvos */}
+              <CampoAnexos
+                anexos={anexosNovos}
+                onChange={setAnexosNovos}
+                existentes={(projeto?.anexos ?? []).filter((anexo) => !anexosRemovidos.includes(anexo.id))}
+                onRemoverExistente={(id) => setAnexosRemovidos((atuais) => [...atuais, id])}
+              />
 
               {/* BOTÕES DE AÇÃO DO MODAL */}
               <div className="mt-6 flex justify-end gap-3">

@@ -208,6 +208,8 @@ CREATE TABLE anexo (
     anexo_tamanho BIGINT UNSIGNED NULL,
     data_anexo DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_usuario_envio INT NULL,
+    -- TRUE = relatório (automático de projeto/manutenção ou de teste da O.S.); FALSE = anexo comum
+    relatorio BOOLEAN NOT NULL DEFAULT FALSE,
     manutencao_id INT NULL,
     projeto_id INT NULL,
     conteudo_arquivo LONGBLOB NOT NULL,
