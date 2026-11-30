@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, ChevronDown, Search, User } from "lucide-react";
+import { Bell, ChevronDown, Trash2 } from "lucide-react";
 import { getCurrentUser, logout } from "@/auth";
 import { notificationConfig } from "@/components/ui/Notification/notification.config";
 import NotificationMessage from "@/components/ui/Notification/NotificationMessage";
@@ -15,7 +15,8 @@ export default function Header() {
   const [menuAberto, setMenuAberto] = useState(false);
   const [contaAberta, setContaAberta] = useState(false);
   const user = getCurrentUser();
-  const { notifications, hasUnread, markAsRead, markAllAsRead, refresh } = useNotifications(user?.id ?? null);
+  const { notifications, hasUnread, markAsRead, markAllAsRead, deleteNotification, refresh } =
+    useNotifications(user?.id ?? null);
 
   function sair() {
     logout();
@@ -70,49 +71,65 @@ export default function Header() {
                   {notifications.map((notification) => {
                     const { color, icon: Icon } = notificationConfig[notification.type];
                     return (
-                      <button
+                      <div
                         key={notification.id}
-                        type="button"
                         title={notification.description}
-                        onClick={() => {
-                          if (!notification.read) {
-                            void markAsRead(notification.id);
-                          }
-                          if (notification.projectId) {
-                            navigate(`/projetos-totais/${notification.projectId}`);
-                          } else if (notification.maintenanceId) {
-                            navigate(`/manutencoes-totais/${notification.maintenanceId}`);
-                          } else if (notification.osId) {
-                            navigate(`/os/disponiveis/${notification.osId}`);
-                          }
-                        }}
-                        className={`border-border flex w-full cursor-pointer items-center gap-4 border-b px-4 py-4 text-left transition-colors last:border-b-0 ${notification.read ? "bg-bg hover:bg-bg-tertiary" : "bg-primary/10 hover:bg-primary/15"}`}
+                        className={`border-border group/notification relative flex w-full items-center gap-4 border-b px-4 py-4 text-left transition-colors last:border-b-0 ${notification.read ? "bg-bg hover:bg-bg-tertiary" : "bg-primary/10 hover:bg-primary/15"}`}
                       >
-                        <div
-                          className="flex size-12 shrink-0 items-center justify-center rounded-full"
-                          style={{ color, backgroundColor: `${color}20` }}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!notification.read) {
+                              void markAsRead(notification.id);
+                            }
+                            if (notification.projectId) {
+                              navigate(`/projetos-totais/${notification.projectId}`);
+                            } else if (notification.maintenanceId) {
+                              navigate(`/manutencoes-totais/${notification.maintenanceId}`);
+                            } else if (notification.osId) {
+                              navigate(`/os/disponiveis/${notification.osId}`);
+                            }
+                          }}
+                          className="flex min-w-0 flex-1 cursor-pointer items-center gap-4 text-left"
                         >
-                          <Icon className="size-7" strokeWidth={1.7} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <p className="text-text min-w-0 flex-1 truncate text-sm font-semibold">
-                              {notification.title}
-                            </p>
-                            {!notification.read && (
-                              <span className="bg-primary size-2 shrink-0 rounded-full" />
-                            )}
+                          <div
+                            className="flex size-12 shrink-0 items-center justify-center rounded-full"
+                            style={{ color, backgroundColor: `${color}20` }}
+                          >
+                            <Icon className="size-7" strokeWidth={1.7} />
                           </div>
-                          <div className="mt-1 max-h-10 overflow-hidden text-xs font-medium transition-[max-height] duration-300 ease-in-out group-hover/notification:max-h-[60vh] group-hover/notification:overflow-y-auto group-focus-within/notification:max-h-[60vh] group-focus-within/notification:overflow-y-auto [@media(hover:none)]:max-h-none">
-                            <p className="text-text/70 line-clamp-2 wrap-break-word group-hover/notification:line-clamp-none group-focus-within/notification:line-clamp-none [@media(hover:none)]:line-clamp-none">
-                              <NotificationMessage message={notification.description} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <p className="text-text min-w-0 flex-1 truncate text-sm font-semibold">
+                                {notification.title}
+                              </p>
+                              {!notification.read && (
+                                <span className="bg-primary size-2 shrink-0 rounded-full" />
+                              )}
+                            </div>
+                            <div className="mt-1 max-h-10 overflow-hidden text-xs font-medium transition-[max-height] duration-300 ease-in-out group-hover/notification:max-h-[60vh] group-hover/notification:overflow-y-auto group-focus-within/notification:max-h-[60vh] group-focus-within/notification:overflow-y-auto [@media(hover:none)]:max-h-none">
+                              <p className="text-text/70 line-clamp-2 wrap-break-word group-hover/notification:line-clamp-none group-focus-within/notification:line-clamp-none [@media(hover:none)]:line-clamp-none">
+                                <NotificationMessage message={notification.description} />
+                              </p>
+                            </div>
+                            <p className="text-text-muted mt-0.5 text-[10px] font-medium">
+                              {notification.time}
                             </p>
                           </div>
-                          <p className="text-text-muted mt-0.5 text-[10px] font-medium">
-                            {notification.time}
-                          </p>
-                        </div>
-                      </button>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            void deleteNotification(notification.id);
+                          }}
+                          aria-label={`Excluir notificação: ${notification.title}`}
+                          title="Excluir notificação"
+                          className="text-text-muted shrink-0 cursor-pointer self-start rounded-md p-1 hover:bg-red-500/10 hover:text-red-600"
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </div>
                     );
                   })}
                 </div>

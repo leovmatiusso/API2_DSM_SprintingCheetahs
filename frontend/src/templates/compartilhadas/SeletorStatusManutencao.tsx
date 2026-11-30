@@ -49,6 +49,7 @@ export default function SeletorStatusManutencao({
     setErro(null);
     try {
       await atualizarManutencao(manutencaoId, { status_manutencao: novoStatus });
+      window.dispatchEvent(new Event("notifications:refresh"));
     } catch (error) {
       onStatusChange(statusAnterior);
       setErro(error instanceof Error ? error.message : "Não foi possível atualizar o status da manutenção.");

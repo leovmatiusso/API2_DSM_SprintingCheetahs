@@ -1,4 +1,3 @@
-import { Toaster } from "sonner";
 import { clearNotifications, useTestNotificationToasts } from "@/components/ui/Notification/useTestNotificationToasts";
 import { Bell, Trash } from 'lucide-react';
 
@@ -23,13 +22,6 @@ export default function Teste() {
           Limpar notificações <Trash strokeWidth={2} className="size-4.5"/>
         </button>
       </main>
-      <Toaster
-        expand
-        visibleToasts={9}
-        position="bottom-right"
-        offset={24}
-        toastOptions={{ unstyled: true }}
-      />
     </>
   );
 }

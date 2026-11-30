@@ -80,6 +80,7 @@ export default function NovoProjeto() {
         anexos: await anexosParaPayload(anexos),
       });
 
+      window.dispatchEvent(new Event("notifications:refresh"));
       // abre o projeto criado, onde as O.S. podem ser atribuídas
       navigate(`/projetos-totais/${resposta.projeto.projeto_id}`);
     } catch (error) {

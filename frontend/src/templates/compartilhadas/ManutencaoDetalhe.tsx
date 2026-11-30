@@ -136,6 +136,7 @@ export default function ManutencaoDetalhe() {
         data_limite: dataLimite,
         descricao_situacao: descricao.trim(),
       });
+      window.dispatchEvent(new Event("notifications:refresh"));
 
       const resposta = await getManutencao(manutencaoId);
       setManutencao(resposta.manutencao);

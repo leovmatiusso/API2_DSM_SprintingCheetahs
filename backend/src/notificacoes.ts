@@ -657,6 +657,33 @@ export function createNotificacoesRouter(requireAuth: RequestHandler): Router {
     }
   });
 
+  router.delete("/:notificacaoId", requireAuth, async (req, res) => {
+    const user = res.locals.user as User;
+    const notId = String(req.params.notificacaoId);
+
+    if (!/^\d+$/.test(notId)) {
+      return res.status(404).json({ message: "Notificação não encontrada." });
+    }
+
+    try {
+      const [result] = await pool.execute<ResultSetHeader>(
+        `DELETE FROM notificacoes
+         WHERE notificacao_id = ?
+           AND usuario_destino_id = ?`,
+        [notId, user.id],
+      );
+
+      if (!result.affectedRows) {
+        return res.status(404).json({ message: "Notificação não encontrada." });
+      }
+
+      return res.json({ message: "Notificação excluída." });
+    } catch (error) {
+      console.error("Erro ao excluir notificação:", error);
+      return res.status(500).json({ message: "Não foi possível excluir a notificação." });
+    }
+  });
+
   router.patch("/:notificacaoId/ler", requireAuth, async (req, res) => {
     const user = res.locals.user as User;
     const notId = String(req.params.notificacaoId);

@@ -137,6 +137,7 @@ export default function ProjetoDetalhe() {
       };
 
       await atualizarProjeto(projetoId, dadosAtualizadosPayload);
+      window.dispatchEvent(new Event("notifications:refresh"));
 
       const resposta = await getProjeto(projetoId);
       setProjeto(resposta.projeto);
