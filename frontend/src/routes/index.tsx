@@ -16,6 +16,8 @@ import { implantacaoRoutes } from "./implantacao.routes";
 import { monitoramentoRoutes } from "./monitoramento.routes";
 import { testesRoutes } from "./testes.routes";
 
+import NotFound from "@/templates/compartilhadas/NotFound";
+
 export default function AppRoutes() {
   const user = getCurrentUser();
 
@@ -42,7 +44,7 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
+      <Route path="*" element={user ? <NotFound/> : <Navigate to={"/login"} replace />} />
     </Routes>
   );
 }
