@@ -11,8 +11,25 @@
 - **Equipe de software**: conseguem criar OS para projetos e manutenções que fazem parte; Dentro da Altave são os desenvolvedores de software.
 - **Equipe de monitoramento**: conseguem criar OS para projetos e manutenções que fazem parte e aprovam ou reprovam OS em verificação; Dentro da Altave são as pessoas responsáveis por testarem o produto.
 - **Equipe de implantação**: conseguem criar OS para projetos e manutenções que fazem parte; Dentro da Altave são as pessoas que vão até o local para fazer a instalação de equipamentos.
+
+O sistema te dá automaticamente oito perfis e quatro times (produção, software, monitoramento e implantação) para começar, eles são criados a partir do momento em que o arquivo `script.sql` é rodado na sua máquina. Abaixo está os perfis com suas respectivas senhas:
+<div align="center">
+  
+| Tipo de usuário            | E-mail                      | Senha  |
+|----------------------------|-----------------------------|--------|
+| Administrador/superusuário | `admin@empresa.com`         | 123456 |
+| Gestor                     | `gestor@empresa.com`        | 123456 |
+| Comercial                  | `comercial@empresa.com`     | 123456 |
+| Suporte                    | `suporte@empresa.com`       | 123456 |
+| Produção                   | `producao@empresa.com`      | 123456 |
+| Software                   | `software@empresa.com`      | 123456 |
+| Implantação                | `implantacao@empresa.com`   | 123456 |
+| Monitoramento              | `monitoramento@empresa.com` | 123456 |
+
+</div>
+
 ## 1. Cadastro de usuário e times
-O sistema te dá automaticamente oito perfis para começar, sendo cada um com propósitos diferentes. Os usuários responsáveis por cadastrar pessoas e times são o gestor e superusuário/administrador.
+Os usuários responsáveis por cadastrar pessoas e times são o gestor e superusuário/administrador.
 
 **Como cadastrar um usuário**
 1. Faça o login como gestor ou administrador;
@@ -20,7 +37,8 @@ O sistema te dá automaticamente oito perfis para começar, sendo cada um com pr
 3. Clique em "Novo usuário" com o símbolo de "+";
 4. Preencha as informações e aperte em "Cadastrar".
 
-**Como cadastrar times
+**Como cadastrar times** <br>
+Um time pode ter o nome que quiser. O `script.sql` gera quatro times, cujo nome são de seus respectivos departamentos, isto é apenas para que o usuário consiga se localizar melhor.
 1. Faça o login como gestor ou administrador;
 2. Na página inicial, clique no menu da lateral em "Times";
 3. Clique em "Novo time" com o símbolo de "+";
