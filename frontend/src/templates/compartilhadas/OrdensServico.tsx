@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ClipboardList } from "lucide-react";
+import Pagination from "@/components/ui/Pagination";
 
 import { getOrdens } from "@/api";
 import type { OrdemServicoResumo } from "@/api";
@@ -9,6 +10,8 @@ import OrdemTicket, { CabecalhoListaOS } from "./OrdemTicket";
 import AlternarVisualizacao, { useModoVisualizacao } from "./AlternarVisualizacao";
 import FiltrosOS, { FILTROS_VAZIOS, aplicarFiltros } from "./FiltrosOS";
 import type { FiltrosOrdens } from "./FiltrosOS";
+
+const ITENS_POR_PAGINA = 10;
 
 export default function OrdensServico() {
   const currentUser = getCurrentUser();
@@ -60,6 +63,18 @@ export default function OrdensServico() {
     ...ordensParaVerificar.map((os) => os.id),
   ]);
   const outrasOrdens = ordensFiltradas.filter((os) => !idsEmRevisao.has(os.id));
+  const totalPaginas = Math.ceil(outrasOrdens.length / ITENS_POR_PAGINA);
+  const totalPaginasRevisar = Math.ceil(ordensParaRevisar.length / ITENS_POR_PAGINA);
+  const totalPaginasVerificar = Math.ceil(ordensParaVerificar.length / ITENS_POR_PAGINA);
+  const [paginaOutras, setPaginaOutras] = useState(0);
+  const [paginaRevisar, setPaginaRevisar] = useState(0);
+  const [paginaVerificar, setPaginaVerificar] = useState(0);
+  const paginaOutrasAtual = Math.min(paginaOutras, Math.max(0, totalPaginas - 1));
+  const paginaRevisarAtual = Math.min(paginaRevisar, Math.max(0, totalPaginasRevisar - 1));
+  const paginaVerificarAtual = Math.min(paginaVerificar, Math.max(0, totalPaginasVerificar - 1));
+  const outrasOrdensDaPagina = outrasOrdens.slice(paginaOutrasAtual * ITENS_POR_PAGINA, (paginaOutrasAtual + 1) * ITENS_POR_PAGINA);
+  const ordensParaRevisarDaPagina = ordensParaRevisar.slice(paginaRevisarAtual * ITENS_POR_PAGINA, (paginaRevisarAtual + 1) * ITENS_POR_PAGINA);
+  const ordensParaVerificarDaPagina = ordensParaVerificar.slice(paginaVerificarAtual * ITENS_POR_PAGINA, (paginaVerificarAtual + 1) * ITENS_POR_PAGINA);
 
   async function recarregarOrdens() {
     try {
@@ -109,7 +124,7 @@ export default function OrdensServico() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <FiltrosOS ordens={ordens} filtros={filtros} onChange={setFiltros} />
+            <FiltrosOS ordens={ordens} filtros={filtros} onChange={(novosFiltros) => { setPaginaOutras(0); setPaginaRevisar(0); setPaginaVerificar(0); setFiltros(novosFiltros); }} />
             <AlternarVisualizacao modo={modo} onChange={setModo} />
           </div>
         </section>
@@ -138,7 +153,8 @@ export default function OrdensServico() {
                     {ordensParaVerificar.length}
                   </span>
                 </div>
-                {exibirOrdens(ordensParaVerificar)}
+                {exibirOrdens(ordensParaVerificarDaPagina)}
+                <Pagination page={paginaVerificarAtual} pageSize={ITENS_POR_PAGINA} totalItems={ordensParaVerificar.length} onPageChange={setPaginaVerificar} itemLabel="ordens de serviço aguardando verificação" />
               </section>
             )}
 
@@ -152,7 +168,8 @@ export default function OrdensServico() {
                     {ordensParaRevisar.length}
                   </span>
                 </div>
-                {exibirOrdens(ordensParaRevisar)}
+                {exibirOrdens(ordensParaRevisarDaPagina)}
+                <Pagination page={paginaRevisarAtual} pageSize={ITENS_POR_PAGINA} totalItems={ordensParaRevisar.length} onPageChange={setPaginaRevisar} itemLabel="ordens de serviço para revisão" />
               </section>
             )}
 
@@ -163,7 +180,8 @@ export default function OrdensServico() {
                     Outras OS disponíveis
                   </h2>
                 )}
-                {exibirOrdens(outrasOrdens)}
+                {exibirOrdens(outrasOrdensDaPagina)}
+                <Pagination page={paginaOutrasAtual} pageSize={ITENS_POR_PAGINA} totalItems={outrasOrdens.length} onPageChange={setPaginaOutras} itemLabel="outras ordens de serviço" />
               </section>
             )}
           </div>

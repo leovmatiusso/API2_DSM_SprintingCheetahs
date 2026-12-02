@@ -569,11 +569,11 @@ INSERT INTO usuarios (nome, email, cargo, senha_hash, ativo, time_id) VALUES
 
 -- Times: apenas produção, software, implantação e monitoramento são alocados em times.
 -- Usuários de comercial e suporte não pertencem a times.
-INSERT INTO time (nome_time, email_time, departamento) VALUES
-('Time Software', NULL, 'software'),
-('Time Produção', NULL, 'producao'),
-('Time Implantação', NULL, 'implantacao'),
-('Time Monitoramento', NULL, 'monitoramento');
+INSERT INTO time (nome_time, email_time, departamento, responsavel_id) VALUES
+('Time Software', NULL, 'software', (SELECT id_usuario FROM usuarios WHERE email = 'software@empresa.com')),
+('Time Produção', NULL, 'producao', (SELECT id_usuario FROM usuarios WHERE email = 'producao@empresa.com')),
+('Time Implantação', NULL, 'implantacao', (SELECT id_usuario FROM usuarios WHERE email = 'implantacao@empresa.com')),
+('Time Monitoramento', NULL, 'monitoramento', (SELECT id_usuario FROM usuarios WHERE email = 'monitoramento@empresa.com'));
 
 UPDATE usuarios SET time_id = 1 WHERE id_usuario = 6;
 UPDATE usuarios SET time_id = 2 WHERE id_usuario = 5;

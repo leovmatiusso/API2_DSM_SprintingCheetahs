@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Wrench } from "lucide-react";
+import Pagination from "@/components/ui/Pagination";
 
 import { getManutencoes } from "@/api";
 import type { ManutencaoResumo } from "@/api";
@@ -15,6 +16,8 @@ import AlternarVisualizacao, { useModoVisualizacao } from "./AlternarVisualizaca
 import FiltroItens from "./FiltroItens";
 import { STATUS_ITEM_LABEL } from "./osEstilos";
 
+const ITENS_POR_PAGINA = 10;
+
 export default function Manutencoes() {
   const navigate = useNavigate();
   const [modo, setModo] = useModoVisualizacao("manutencoes");
@@ -23,6 +26,12 @@ export default function Manutencoes() {
   const [filtros, setFiltros] = useState({ status: "", prioridade: "" });
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  const [pagina, setPagina] = useState(0);
+
+  const manutencoesFiltradas = manutencoes.filter((m) => (!filtros.status || m.status === filtros.status) && (!filtros.prioridade || m.prioridade === filtros.prioridade));
+  const totalPaginas = Math.ceil(manutencoesFiltradas.length / ITENS_POR_PAGINA);
+  const paginaAtual = Math.min(pagina, Math.max(0, totalPaginas - 1));
+  const manutencoesDaPagina = manutencoesFiltradas.slice(paginaAtual * ITENS_POR_PAGINA, (paginaAtual + 1) * ITENS_POR_PAGINA);
 
   useEffect(() => {
     let ativo = true;
@@ -68,7 +77,7 @@ export default function Manutencoes() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <FiltroItens status={filtros.status} prioridade={filtros.prioridade} opcoesStatus={Object.entries(STATUS_ITEM_LABEL).map(([value, label]) => ({ value, label }))} aoMudar={(campo, valor) => setFiltros((atuais) => ({ ...atuais, [campo]: valor }))} />
+            <FiltroItens status={filtros.status} prioridade={filtros.prioridade} opcoesStatus={Object.entries(STATUS_ITEM_LABEL).map(([value, label]) => ({ value, label }))} aoMudar={(campo, valor) => { setPagina(0); setFiltros((atuais) => ({ ...atuais, [campo]: valor })); }} />
             <AlternarVisualizacao modo={modo} onChange={setModo} />
           </div>
         </section>
@@ -79,7 +88,7 @@ export default function Manutencoes() {
           <p className="text-danger text-sm" role="alert">
             {erro}
           </p>
-        ) : manutencoes.filter((m) => (!filtros.status || m.status === filtros.status) && (!filtros.prioridade || m.prioridade === filtros.prioridade)).length === 0 ? (
+        ) : manutencoesFiltradas.length === 0 ? (
           <p className="text-text-muted text-sm">Nenhuma manutenção disponível.</p>
         ) : (
           <div
@@ -89,7 +98,7 @@ export default function Manutencoes() {
                 : "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
             }
           >
-            {manutencoes.filter((m) => (!filtros.status || m.status === filtros.status) && (!filtros.prioridade || m.prioridade === filtros.prioridade)).map((manutencao) => {
+            {manutencoesDaPagina.map((manutencao) => {
               const titulo = manutencao.resumo || "Resumo";
               const abrir = () => navigate(`/manutencoes-totais/${manutencao.id}`);
               const prioridade = (
@@ -134,6 +143,7 @@ export default function Manutencoes() {
             })}
           </div>
         )}
+        {!carregando && !erro && manutencoesFiltradas.length > 0 && <Pagination page={paginaAtual} pageSize={ITENS_POR_PAGINA} totalItems={manutencoesFiltradas.length} onPageChange={setPagina} itemLabel="manutenções" />}
       </div>
     </main>
   );

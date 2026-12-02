@@ -20,6 +20,9 @@ import SearchFilter from "@/components/ui/SearchFilter";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import getInitials from "@/utils/getInitials";
 import EditModal from "@/components/ui/EditModal";
+import Pagination from "@/components/ui/Pagination";
+
+const ITENS_POR_PAGINA = 10;
 
 const equipes: {
   value: Role;
@@ -68,6 +71,7 @@ export default function Times() {
   const [responsavelId, setResponsavelId] = useState("");
   const [pessoasVinculadas, setPessoasVinculadas] = useState<string[]>([]);
   const [mostrarTime, setMostrarTime] = useState(false);
+  const [pagina, setPagina] = useState(0);
 
   async function load() {
     setLoading(true);
@@ -99,6 +103,9 @@ export default function Times() {
 
     return matchesSearch && matchesDepartment;
   });
+  const totalPaginas = Math.ceil(filteredTimes.length / ITENS_POR_PAGINA);
+  const paginaAtual = Math.min(pagina, Math.max(0, totalPaginas - 1));
+  const timesDaPagina = filteredTimes.slice(paginaAtual * ITENS_POR_PAGINA, (paginaAtual + 1) * ITENS_POR_PAGINA);
 
   const { selectedIds, toggleSelected, toggleAllVisible, allSelected, prune } =
     useSelecao(filteredTimes);
@@ -320,11 +327,11 @@ export default function Times() {
         <Card className="min-h-[620px]">
           <SearchFilter
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={(value) => { setPagina(0); setSearch(value); }}
             searchPlaceholder="Buscar por nome do time, responsável ou integrante"
             searchLabel="Buscar times"
             filter={departmentFilter}
-            onFilterChange={setDepartmentFilter}
+            onFilterChange={(value) => { setPagina(0); setDepartmentFilter(value); }}
             filterOptions={equipesDeTime}
             filterPlaceholder="Selecione uma equipe"
           />
@@ -347,7 +354,7 @@ export default function Times() {
             </p>
           ) : (
             <div className="divide-border divide-y">
-              {filteredTimes.map((time) => {
+              {timesDaPagina.map((time) => {
                 const isSelected = selectedIds.includes(time.id);
 
                 return (
@@ -477,6 +484,7 @@ export default function Times() {
               })}
             </div>
           )}
+          {!loading && filteredTimes.length > 0 && <Pagination page={paginaAtual} pageSize={ITENS_POR_PAGINA} totalItems={filteredTimes.length} onPageChange={setPagina} itemLabel="times" />}
         </Card>
       </Content>
 

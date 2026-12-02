@@ -4,11 +4,14 @@ import { ClipboardList, Plus } from "lucide-react";
 
 import type { OrdemServicoResumo } from "@/api";
 import Button from "@/components/ui/Button";
+import Pagination from "@/components/ui/Pagination";
 
 import OrdemTicket, { CabecalhoListaOS } from "./OrdemTicket";
 import AlternarVisualizacao, { useModoVisualizacao } from "./AlternarVisualizacao";
 import FiltrosOS, { FILTROS_VAZIOS, aplicarFiltros } from "./FiltrosOS";
 import type { FiltrosOrdens } from "./FiltrosOS";
+
+const ITENS_POR_PAGINA = 10;
 
 // Seção "Ordens de serviço" exibida abaixo do projeto/manutenção expandido:
 // botão "Nova O.S." (única forma de criar O.S.) + O.S. já criadas, em tickets ou em lista,
@@ -23,6 +26,7 @@ export default function OrdensDoItem({
   const navigate = useNavigate();
   const [modo, setModo] = useModoVisualizacao("ordens-do-item");
   const [filtros, setFiltros] = useState<FiltrosOrdens>(FILTROS_VAZIOS);
+  const [pagina, setPagina] = useState(0);
   // Cópia local para os filtros enxergarem o status alterado direto no seletor.
   const [lista, setLista] = useState(ordens);
 
@@ -35,6 +39,9 @@ export default function OrdensDoItem({
   }
 
   const filtradas = aplicarFiltros(lista, filtros);
+  const totalPaginas = Math.ceil(filtradas.length / ITENS_POR_PAGINA);
+  const paginaAtual = Math.min(pagina, Math.max(0, totalPaginas - 1));
+  const ordensDaPagina = filtradas.slice(paginaAtual * ITENS_POR_PAGINA, (paginaAtual + 1) * ITENS_POR_PAGINA);
 
   return (
     <section className="mt-10">
@@ -54,7 +61,7 @@ export default function OrdensDoItem({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 lg:justify-end">
-          {lista.length > 0 && <FiltrosOS ordens={lista} filtros={filtros} onChange={setFiltros} />}
+          {lista.length > 0 && <FiltrosOS ordens={lista} filtros={filtros} onChange={(novosFiltros) => { setPagina(0); setFiltros(novosFiltros); }} />}
           <AlternarVisualizacao modo={modo} onChange={setModo} />
           <Button onClick={() => navigate(novaOsPath)}>
             <span className="flex items-center gap-2">
@@ -76,7 +83,7 @@ export default function OrdensDoItem({
       ) : modo === "lista" ? (
         <div className="flex flex-col gap-2">
           <CabecalhoListaOS />
-          {filtradas.map((os) => (
+          {ordensDaPagina.map((os) => (
             <OrdemTicket
               key={os.id}
               os={os}
@@ -87,7 +94,7 @@ export default function OrdensDoItem({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filtradas.map((os) => (
+          {ordensDaPagina.map((os) => (
             <OrdemTicket
               key={os.id}
               os={os}
@@ -96,6 +103,7 @@ export default function OrdensDoItem({
           ))}
         </div>
       )}
+      {filtradas.length > 0 && <Pagination page={paginaAtual} pageSize={ITENS_POR_PAGINA} totalItems={filtradas.length} onPageChange={setPagina} itemLabel="ordens de serviço" />}
     </section>
   );
 }

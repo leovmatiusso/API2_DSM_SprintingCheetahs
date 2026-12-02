@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
+import Pagination from "@/components/ui/Pagination";
 
 import { getCurrentUser } from "@/auth";
 import { getProjetos } from "@/api";
@@ -16,6 +17,8 @@ import AlternarVisualizacao, { useModoVisualizacao } from "./AlternarVisualizaca
 import FiltroItens from "./FiltroItens";
 import { STATUS_PROJETO_LABEL } from "./osEstilos";
 
+const ITENS_POR_PAGINA = 10;
+
 export default function Projetos() {
   const navigate = useNavigate();
   const [modo, setModo] = useModoVisualizacao("projetos");
@@ -26,6 +29,12 @@ export default function Projetos() {
   const [filtros, setFiltros] = useState({ status: "", prioridade: "" });
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  const [pagina, setPagina] = useState(0);
+
+  const projetosFiltrados = projetos.filter((p) => (!filtros.status || p.status === filtros.status) && (!filtros.prioridade || p.prioridade === filtros.prioridade));
+  const totalPaginas = Math.ceil(projetosFiltrados.length / ITENS_POR_PAGINA);
+  const paginaAtual = Math.min(pagina, Math.max(0, totalPaginas - 1));
+  const projetosDaPagina = projetosFiltrados.slice(paginaAtual * ITENS_POR_PAGINA, (paginaAtual + 1) * ITENS_POR_PAGINA);
 
   useEffect(() => {
     let ativo = true;
@@ -71,7 +80,7 @@ export default function Projetos() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <FiltroItens status={filtros.status} prioridade={filtros.prioridade} opcoesStatus={Object.entries(STATUS_PROJETO_LABEL).map(([value, label]) => ({ value, label }))} aoMudar={(campo, valor) => setFiltros((atuais) => ({ ...atuais, [campo]: valor }))} />
+            <FiltroItens status={filtros.status} prioridade={filtros.prioridade} opcoesStatus={Object.entries(STATUS_PROJETO_LABEL).map(([value, label]) => ({ value, label }))} aoMudar={(campo, valor) => { setPagina(0); setFiltros((atuais) => ({ ...atuais, [campo]: valor })); }} />
             <AlternarVisualizacao modo={modo} onChange={setModo} />
           </div>
         </section>
@@ -82,7 +91,7 @@ export default function Projetos() {
           <p className="text-danger text-sm" role="alert">
             {erro}
           </p>
-        ) : projetos.filter((p) => (!filtros.status || p.status === filtros.status) && (!filtros.prioridade || p.prioridade === filtros.prioridade)).length === 0 ? (
+        ) : projetosFiltrados.length === 0 ? (
           <p className="text-text-muted text-sm">Nenhum projeto disponível.</p>
         ) : (
           <div
@@ -92,7 +101,7 @@ export default function Projetos() {
                 : "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
             }
           >
-            {projetos.filter((p) => (!filtros.status || p.status === filtros.status) && (!filtros.prioridade || p.prioridade === filtros.prioridade)).map((projeto) => {
+            {projetosDaPagina.map((projeto) => {
               const abrir = () => navigate(`/projetos-totais/${projeto.id}`);
               const prioridade = (
                 <Selo classe={PRIORIDADE_CLASSE[projeto.prioridade]}>
@@ -132,6 +141,7 @@ export default function Projetos() {
             })}
           </div>
         )}
+        {!carregando && !erro && projetosFiltrados.length > 0 && <Pagination page={paginaAtual} pageSize={ITENS_POR_PAGINA} totalItems={projetosFiltrados.length} onPageChange={setPagina} itemLabel="projetos" />}
       </div>
     </main>
   );

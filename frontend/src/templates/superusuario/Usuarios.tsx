@@ -29,6 +29,9 @@ import useSelecao from "@/hooks/useSelecao";
 import getInitials from "@/utils/getInitials";
 import FeedbackMessage from "@/components/ui/FeedbackMessage";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import Pagination from "@/components/ui/Pagination";
+
+const ITENS_POR_PAGINA = 10;
 
 const roles: {
   value: Role;
@@ -60,6 +63,7 @@ export default function Usuarios() {
   const [roleFilter, setRoleFilter] = useState("");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mostrarCadastro, setMostrarCadastro] = useState(false);
+  const [pagina, setPagina] = useState(0);
 
   const [form, setForm] = useState({
     name: "",
@@ -187,6 +191,9 @@ export default function Usuarios() {
 
     return matchesSearch && matchesRole;
   });
+  const totalPaginas = Math.ceil(filteredUsers.length / ITENS_POR_PAGINA);
+  const paginaAtual = Math.min(pagina, Math.max(0, totalPaginas - 1));
+  const usersDaPagina = filteredUsers.slice(paginaAtual * ITENS_POR_PAGINA, (paginaAtual + 1) * ITENS_POR_PAGINA);
 
   const { selectedIds, toggleSelected, toggleAllVisible, allSelected, prune } =
     useSelecao(filteredUsers);
@@ -280,11 +287,11 @@ export default function Usuarios() {
         <Card className="min-h-[620px]">
           <SearchFilter
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={(value) => { setPagina(0); setSearch(value); }}
             searchPlaceholder="Buscar por nome, e-mail ou papel"
             searchLabel="Buscar usuários por nome, e-mail ou papel"
             filter={roleFilter}
-            onFilterChange={setRoleFilter}
+            onFilterChange={(value) => { setPagina(0); setRoleFilter(value); }}
             filterOptions={roles}
             filterPlaceholder="Selecione um cargo"
           />
@@ -307,7 +314,7 @@ export default function Usuarios() {
             </p>
           ) : (
             <div className="divide-border divide-y">
-              {filteredUsers.map((user) => {
+              {usersDaPagina.map((user) => {
                 const isSelected = selectedIds.includes(user.id);
 
                 return (
@@ -405,6 +412,7 @@ export default function Usuarios() {
               })}
             </div>
           )}
+          {!loading && filteredUsers.length > 0 && <Pagination page={paginaAtual} pageSize={ITENS_POR_PAGINA} totalItems={filteredUsers.length} onPageChange={setPagina} itemLabel="usuários" />}
         </Card>
       </Content>
 

@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Activity, CalendarDays, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/Card";
+import Pagination from "@/components/ui/Pagination";
 import { getRegistrosHistorico, type RegistroHistorico } from "@/api";
+
+const ITENS_POR_PAGINA = 20;
 
 const acoes = { criado: "Criado", atualizado: "Atualizado", deletado: "Excluído" };
 const entidades: Record<string, string> = {
@@ -41,9 +44,14 @@ export default function HistoricoAtividade() {
   const [registros, setRegistros] = useState<RegistroHistorico[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [pagina, setPagina] = useState(0);
+  const totalPaginas = Math.ceil(registros.length / ITENS_POR_PAGINA);
+  const paginaAtual = Math.min(pagina, Math.max(0, totalPaginas - 1));
+  const registrosDaPagina = registros.slice(paginaAtual * ITENS_POR_PAGINA, (paginaAtual + 1) * ITENS_POR_PAGINA);
 
   useEffect(() => {
     let ativo = true;
+    setPagina(0);
     setCarregando(true);
     setErro("");
     getRegistrosHistorico(data || undefined)
@@ -99,7 +107,7 @@ export default function HistoricoAtividade() {
                   <tr>
                     <td colSpan={5} className="px-3 py-6 text-center">Nenhuma alteração encontrada.</td>
                     </tr>
-                  : registros.map((item) => {
+                  : registrosDaPagina.map((item) => {
                     const dados = dadosObjeto(item.dados);
                     const href = destino(item, dados);
                     const nome = String(dados.nome ?? dados.nome_time ?? dados.os_titulo ?? dados.resumo ?? "");
@@ -111,7 +119,8 @@ export default function HistoricoAtividade() {
               </tbody>
             </table>
           </div>
-          <p className="text-text-muted px-3 py-2 text-xs">Exibindo até 500 registros mais recentes.</p>
+          {!carregando && !erro && registros.length > 0 && <Pagination page={paginaAtual} pageSize={ITENS_POR_PAGINA} totalItems={registros.length} onPageChange={setPagina} itemLabel="registros" />}
+          <p className="text-text-muted px-3 py-2 text-xs">Total referente aos registros carregados (até 500 alterações mais recentes).</p>
         </Card>
 
       </div>
