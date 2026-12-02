@@ -13,7 +13,7 @@ const testNotifications: Array<{
 }> = [
   {
     title: "Nova Ordem de Serviço",
-    description: "Uma nova O.S. foi criada: Ajuste no sistema de login para o time Suporte.",
+    description: "Uma nova OS foi criada: Ajuste no sistema de login para o time Suporte.",
     time: "agora",
     type: "novaOS",
   },
@@ -31,13 +31,13 @@ const testNotifications: Array<{
   },
   {
     title: "Ordem de Serviço concluída",
-    description: "A O.S. Ajuste no sistema de login foi concluída.",
+    description: "A OS Ajuste no sistema de login foi concluída.",
     time: "agora",
     type: "osConcluida",
   },
   {
     title: "Ordem de Serviço bloqueada",
-    description: "A O.S. Ajuste no sistema de login foi bloqueada.",
+    description: "A OS Ajuste no sistema de login foi bloqueada.",
     time: "agora",
     type: "osBloqueada",
   },

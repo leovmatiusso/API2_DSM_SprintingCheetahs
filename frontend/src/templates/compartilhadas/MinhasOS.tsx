@@ -6,9 +6,9 @@ import type { Role } from "@/types";
 const data: Partial<Record<Role, { title: string; description: string; items: string[] }>> = {
   comercial: {
     title: "Minhas Ordens de Serviço — Comercial",
-    description: "Acompanhamento das O.S. de novos projetos abertas pelo usuário Comercial.",
+    description: "Acompanhamento das OS de novos projetos abertas pelo usuário Comercial.",
     items: [
-      "Consultar O.S. abertas pelo usuário",
+      "Consultar OS abertas pelo usuário",
       "Acompanhar status e etapa atual",
       "Visualizar histórico",
       "Consultar informações e anexos permitidos",
@@ -16,7 +16,7 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
   },
   suporte: {
     title: "Minhas Ordens de Serviço — Suporte",
-    description: "Acompanhamento das O.S. de manutenção abertas pelo usuário de Suporte.",
+    description: "Acompanhamento das OS de manutenção abertas pelo usuário de Suporte.",
     items: [
       "Consultar chamados registrados",
       "Acompanhar andamento",
@@ -26,9 +26,9 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
   },
   producao: {
     title: "Minhas Ordens de Serviço — Produção",
-    description: "O.S. encaminhadas para a equipe de Produção.",
+    description: "OS encaminhadas para a equipe de Produção.",
     items: [
-      "Visualizar O.S. atribuídas",
+      "Visualizar OS atribuídas",
       "Abrir detalhes da demanda",
       "Iniciar montagem/configuração",
       "Registrar peças e materiais usados",
@@ -37,9 +37,9 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
   },
   software: {
     title: "Minhas Ordens de Serviço — Software",
-    description: "O.S. encaminhadas para desenvolvimento ou configuração de software.",
+    description: "OS encaminhadas para desenvolvimento ou configuração de software.",
     items: [
-      "Visualizar O.S. atribuídas",
+      "Visualizar OS atribuídas",
       "Consultar requisitos",
       "Registrar desenvolvimento/configuração",
       "Registrar testes e validação",
@@ -48,9 +48,9 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
   },
   implantacao: {
     title: "Minhas Ordens de Serviço — Implantação",
-    description: "O.S. encaminhadas para instalação ou manutenção no cliente.",
+    description: "OS encaminhadas para instalação ou manutenção no cliente.",
     items: [
-      "Visualizar O.S. atribuídas",
+      "Visualizar OS atribuídas",
       "Consultar endereço e dados do cliente",
       "Abrir atendimento",
       "Atualizar andamento",
@@ -59,9 +59,9 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
   },
   monitoramento: {
     title: "Minhas Ordens de Serviço — Monitoramento",
-    description: "O.S. encaminhadas para a equipe de Monitoramento.",
+    description: "OS encaminhadas para a equipe de Monitoramento.",
     items: [
-      "Visualizar O.S. atribuídas",
+      "Visualizar OS atribuídas",
       "Abrir detalhes da demanda",
       "Acompanhar sistemas e equipamentos",
       "Atualizar andamento",

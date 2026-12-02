@@ -20,7 +20,7 @@ export const STATUS_LABEL: Record<OrdemServicoResumo["status"], string> = {
   concluida: "Concluída",
   teste: "Teste",
   bloqueado: "Bloqueado",
-  review: "Review",
+  review: "Revisão",
   verificacao: "Verificação",
 };
 

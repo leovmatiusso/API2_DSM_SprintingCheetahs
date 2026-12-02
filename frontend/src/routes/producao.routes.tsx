@@ -13,7 +13,7 @@ export const producaoRoutes = (
           title="Execução — Produção"
           description="Área de trabalho para montagem e configuração inicial dos equipamentos."
           items={[
-            "Consultar dados técnicos da O.S.",
+            "Consultar dados técnicos da OS",
             "Registrar montagem e configuração",
             "Lançar peças/equipamentos e serviços",
             "Registrar observações e anexos",

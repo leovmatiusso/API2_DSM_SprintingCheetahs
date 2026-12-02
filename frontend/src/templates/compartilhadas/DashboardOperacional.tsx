@@ -9,7 +9,7 @@ const status = [
   { label: "Teste", key: "teste", color: "bg-warning-alt" },
   { label: "Concluídas", key: "concluida", color: "bg-primary/50" },
   { label: "Bloqueadas", key: "bloqueado", color: "bg-danger-alt" },
-  { label: "Review", key: "review", color: "bg-laranja-alt" },
+  { label: "Revisão", key: "review", color: "bg-laranja-alt" },
   { label: "Verificação", key: "verificacao", color: "bg-[var(--rosa-200)]" },
 ] as const;
 

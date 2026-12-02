@@ -13,7 +13,7 @@ export const softwareRoutes = (
           title="Execução — Software"
           description="Área de trabalho para desenvolvimento, configuração e testes do software."
           items={[
-            "Consultar requisitos da O.S.",
+            "Consultar requisitos da OS",
             "Registrar desenvolvimento",
             "Informar versão/configuração",
             "Registrar testes e validação",

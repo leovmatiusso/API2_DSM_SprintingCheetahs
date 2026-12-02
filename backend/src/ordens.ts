@@ -112,7 +112,7 @@ const STATUS_LABEL_HISTORICO: Record<string, string> = {
   concluida: "Concluída",
   teste: "Teste",
   bloqueado: "Bloqueado",
-  review: "Review",
+  review: "Revisão",
   verificacao: "Verificação",
 };
 
@@ -626,7 +626,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
       return res.json({ historico });
     } catch (error) {
       console.error("Erro ao consultar histórico da O.S.:", error);
-      return res.status(500).json({ message: "Não foi possível carregar o histórico da O.S." });
+      return res.status(500).json({ message: "Não foi possível carregar o histórico da OS." });
     }
   });
 
@@ -713,7 +713,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
     if (!projeto_id === !manutencao_id) {
       return res
         .status(400)
-        .json({ message: "A O.S. deve ser criada a partir de um projeto ou de uma manutenção." });
+        .json({ message: "A OS deve ser criada a partir de um projeto ou de uma manutenção." });
     }
     const origemTipo = projeto_id ? "projeto" : "manutencao";
     const origemId = String(origemTipo === "projeto" ? projeto_id : manutencao_id);
@@ -758,8 +758,8 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         return res.status(409).json({
           message:
             origemTipo === "projeto"
-              ? `Este projeto está ${situacaoOrigem}. Altere o status do projeto para abrir novas O.S.`
-              : `Esta manutenção está ${situacaoOrigem === "cancelado" ? "cancelada" : "concluída"}. Altere o status da manutenção para abrir novas O.S.`,
+              ? `Este projeto está ${situacaoOrigem}. Altere o status do projeto para abrir novas OS.`
+              : `Esta manutenção está ${situacaoOrigem === "cancelado" ? "cancelada" : "concluída"}. Altere o status da manutenção para abrir novas OS.`,
         });
       }
 
@@ -900,6 +900,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
       data_limite,
       id_time_responsavel,
       equipamentos,
+      os_status,
     } = (req.body ?? {}) as {
       os_titulo?: string;
       os_descricao?: string;
@@ -907,10 +908,22 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
       data_limite?: string;
       id_time_responsavel?: string | number;
       equipamentos?: { nome_equipamento?: string; quantidade?: number }[];
+      os_status?: string;
     };
+    const statusNovo = typeof os_status === "string" ? os_status.trim().toLowerCase() : os_status;
+    const administrador = user.role === "superusuario";
 
     if (!/^\d+$/.test(osId)) {
       return res.status(404).json({ message: "Ordem de serviço não encontrada." });
+    }
+    if (os_status !== undefined && !administrador) {
+      return res.status(403).json({ message: "Somente o administrador pode alterar o status nesta edição." });
+    }
+    if (
+      os_status !== undefined &&
+      (typeof statusNovo !== "string" || !STATUS_OS.includes(statusNovo as StatusOS))
+    ) {
+      return res.status(400).json({ message: "Status inválido." });
     }
     if (!os_titulo?.trim() || os_titulo.trim().length > 150) {
       return res.status(400).json({ message: "Informe um título válido (até 150 caracteres)." });
@@ -975,6 +988,8 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         });
       }
 
+      if (statusNovo === "verificacao") await ensureOsStatusEnum();
+
       const connection = await pool.getConnection();
       try {
         await connection.beginTransaction();
@@ -1020,6 +1035,11 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
             `Prioridade alterada: ${nomesPrioridade[prioridadeAnterior] ?? prioridadeAnterior} → ${nomesPrioridade[prioridadeNova] ?? prioridadeNova}`,
           );
         }
+        if (statusNovo && String(os.os_status) !== statusNovo) {
+          detalhesAlteracoes.push(
+            `Status alterado: ${STATUS_LABEL_HISTORICO[String(os.os_status)] ?? String(os.os_status)} → ${STATUS_LABEL_HISTORICO[statusNovo] ?? statusNovo}`,
+          );
+        }
 
         if (equipamentos !== undefined) {
           const [atuais] = await connection.execute<RowDataPacket[]>(
@@ -1047,9 +1067,10 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
           }
         }
 
+        const statusSql = statusNovo ? ", os_status = ?" : "";
         await connection.execute(
           `UPDATE os
-              SET os_titulo = ?, os_descricao = ?, prioridade = ?, data_limite = ?, id_time_responsavel = ?
+              SET os_titulo = ?, os_descricao = ?, prioridade = ?, data_limite = ?, id_time_responsavel = ?${statusSql}
             WHERE os_id = ?`,
           [
             os_titulo.trim(),
@@ -1057,6 +1078,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
             prioridade.toLowerCase(),
             data_limite,
             String(id_time_responsavel),
+            ...(statusNovo ? [statusNovo] : []),
             osId,
           ],
         );
@@ -1082,6 +1104,63 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         }
         if (detalhesAlteracoes.length) {
           await atualizarDetalhesHistoricoOS(connection, osId, detalhesAlteracoes.join("; "));
+        }
+
+        if (statusNovo && shouldCreateStatusNotification(os.os_status as string | null, statusNovo)) {
+          try {
+            const statusEvento = statusNovo === "concluida" || statusNovo === "bloqueado";
+            const usuariosMonitoramento =
+              statusNovo === "verificacao"
+                ? (await connection.execute<RowDataPacket[]>(
+                    "SELECT id_usuario FROM usuarios WHERE cargo = 'monitoramento' AND ativo = TRUE",
+                  ))[0].map((row) => Number(row.id_usuario))
+                : [];
+            let mensagem = buildStatusNotificationMessage(os.os_status as string, statusNovo);
+            if (statusEvento) {
+              const [eventRows] = await connection.execute<RowDataPacket[]>(
+                "SELECT DATE_FORMAT(CURRENT_TIMESTAMP, '%d/%m/%Y %H:%i:%s') AS data_evento",
+              );
+              mensagem = buildOSStatusEventMessage(
+                os.os_id as number,
+                os_titulo.trim(),
+                statusNovo,
+                String(times[0].nome_time ?? "time responsável"),
+                user.name,
+                String(eventRows[0]?.data_evento ?? "data não informada"),
+              );
+            } else if (statusNovo === "verificacao") {
+              mensagem = buildOSAguardandoVerificacaoMessage(
+                os.os_id as number,
+                os_titulo.trim(),
+                String(times[0].nome_time ?? "time responsável"),
+                user.name,
+              );
+            }
+            await createOSChangeNotifications(connection, {
+              titulo:
+                statusNovo === "verificacao"
+                  ? "OS aguardando verificação"
+                  : statusNovo === "review"
+                    ? "OS aguardando revisão"
+                    : statusNovo === "teste" && os.os_status === "bloqueado"
+                      ? "OS liberada para Teste"
+                      : statusNovo === "concluida" || statusNovo === "bloqueado"
+                        ? buildOSStatusNotificationTitle(statusNovo)
+                        : "Atualização de status",
+              mensagem,
+              timeId: Number(times[0].id_time),
+              osId: os.os_id as number,
+              usuarioOrigemId: user.id,
+              usuarioNome: user.name,
+              osTitulo: os_titulo.trim(),
+              changes: ["status"],
+              usuariosDestinoExtras: usuariosMonitoramento,
+              incluirUsuarioOrigemComoDestino: statusNovo === "concluida",
+              incluirResponsavelDoTimeComoDestino: statusNovo === "review",
+            });
+          } catch (notificationError) {
+            console.error("Erro ao notificar alteração de status da O.S.:", notificationError);
+          }
         }
 
         await connection.commit();
@@ -1185,7 +1264,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
       const statusAtual = os.os_status as StatusOS;
       if (statusNovo === "review" && os.time_responsavel_id == null) {
         return res.status(409).json({
-          message: "Cadastre o responsável do time antes de enviar esta O.S. para Review.",
+          message: "Cadastre o responsável do time antes de enviar esta OS para revisão.",
         });
       }
       // Aprovada na verificação, a O.S. só sai de Review quando o líder registra o resumo.
@@ -1286,11 +1365,11 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
             usuariosDestinoExtras: usuariosMonitoramento,
             titulo:
               statusNovo === "verificacao"
-                ? "O.S. aguardando verificação"
+                ? "OS aguardando verificação"
                 : statusNovo === "review"
-                  ? "O.S. aguardando revisão"
+                  ? "OS aguardando revisão"
                   : statusNovo === "teste" && statusAtual === "bloqueado"
-                    ? "O.S. liberada para Teste"
+                    ? "OS liberada para Teste"
                     : statusEvento
                       ? buildOSStatusNotificationTitle(statusNovo as "concluida" | "bloqueado")
                       : "Atualização de status",
@@ -1327,7 +1406,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         message:
           process.env.NODE_ENV === "production"
             ? "Não foi possível atualizar o status da ordem de serviço."
-            : `Falha ao atualizar status da O.S.: ${detalhe}`,
+            : `Falha ao atualizar status da OS: ${detalhe}`,
       });
     }
   });
@@ -1380,7 +1459,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         return res.status(404).json({ message: "Ordem de serviço não encontrada." });
       }
       if (os.os_status !== "verificacao") {
-        return res.status(409).json({ message: "Esta O.S. já foi verificada." });
+        return res.status(409).json({ message: "Esta OS já foi verificada." });
       }
 
       const statusNovo = resultado === "aprovada" ? "review" : "bloqueado";
@@ -1396,7 +1475,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         );
         if (!updateResult.affectedRows) {
           await connection.rollback();
-          return res.status(409).json({ message: "Esta O.S. já foi verificada." });
+          return res.status(409).json({ message: "Esta OS já foi verificada." });
         }
 
         await atualizarDetalhesHistoricoOS(
@@ -1416,7 +1495,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         );
 
         await createOSChangeNotifications(connection, {
-          titulo: resultado === "aprovada" ? "O.S. aprovada na verificação" : buildOSStatusNotificationTitle("bloqueado"),
+          titulo: resultado === "aprovada" ? "OS aprovada na verificação" : buildOSStatusNotificationTitle("bloqueado"),
           mensagem: buildOSVerificacaoMessage(
             os.os_id as number,
             os.os_titulo as string,
@@ -1444,8 +1523,8 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         return res.json({
           message:
             resultado === "aprovada"
-              ? "Verificação aprovada. A O.S. voltou para a equipe responsável, que deve registrar o resumo para concluí-la."
-              : "Verificação reprovada. A O.S. voltou para a equipe responsável.",
+              ? "Verificação aprovada. A OS voltou para a equipe responsável, que deve registrar o resumo para concluí-la."
+              : "Verificação reprovada. A OS voltou para a equipe responsável.",
           os: { id: String(os.os_id), status: statusNovo },
         });
       } catch (error) {

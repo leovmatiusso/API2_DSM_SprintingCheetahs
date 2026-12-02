@@ -93,7 +93,7 @@ export default function SeletorStatusOS({
       {aberto && (
         <div
           role="listbox"
-          aria-label="Selecionar status da O.S."
+          aria-label="Selecionar status da OS"
           className="border-border bg-bg absolute top-full left-0 z-20 mt-1 min-w-36 overflow-hidden rounded-lg border p-1 shadow-lg"
         >
           {opcoes.map((opcao) => (

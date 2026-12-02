@@ -99,7 +99,7 @@ export default function Login() {
           <div className="flex flex-col gap-5 mb-5">
             <Input
             type="email"
-            label="Email"
+            label="E-mail"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="seu@email.com"

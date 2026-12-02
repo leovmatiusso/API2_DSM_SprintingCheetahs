@@ -182,7 +182,7 @@ export default function Cadastro({
           />
 
           <Input
-            label="Email"
+            label="E-mail"
             required
             value={form.email}
             onChange={(e) =>

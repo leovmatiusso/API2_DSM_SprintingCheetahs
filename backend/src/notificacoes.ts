@@ -380,7 +380,7 @@ export function buildOSStatusEventMessage(
   dataEvento: string,
 ): string {
   const acao = status === "concluida" ? "foi concluída" : "foi bloqueada";
-  return `A O.S. #${escapeNotificationHtml(String(osId))} — <strong>${escapeNotificationHtml(osTitulo)}</strong> ${acao} pelo time <strong>${escapeNotificationHtml(timeNome)}</strong>, por <strong>${escapeNotificationHtml(usuarioNome)}</strong>, em ${escapeNotificationHtml(dataEvento)}.`;
+  return `A OS #${escapeNotificationHtml(String(osId))} — <strong>${escapeNotificationHtml(osTitulo)}</strong> ${acao} pelo time <strong>${escapeNotificationHtml(timeNome)}</strong>, por <strong>${escapeNotificationHtml(usuarioNome)}</strong>, em ${escapeNotificationHtml(dataEvento)}.`;
 }
 
 export function buildOSEncaminhadaMessage(
@@ -390,7 +390,7 @@ export function buildOSEncaminhadaMessage(
   timeNovo: string,
   usuarioNome: string,
 ): string {
-  return `A O.S. #${escapeNotificationHtml(String(osId))} — <strong>${escapeNotificationHtml(osTitulo)}</strong> foi encaminhada do time <strong>${escapeNotificationHtml(timeAnterior)}</strong> para o time <strong>${escapeNotificationHtml(timeNovo)}</strong> por <strong>${escapeNotificationHtml(usuarioNome)}</strong>.`;
+  return `A OS #${escapeNotificationHtml(String(osId))} — <strong>${escapeNotificationHtml(osTitulo)}</strong> foi encaminhada do time <strong>${escapeNotificationHtml(timeAnterior)}</strong> para o time <strong>${escapeNotificationHtml(timeNovo)}</strong> por <strong>${escapeNotificationHtml(usuarioNome)}</strong>.`;
 }
 
 export function buildOSAguardandoVerificacaoMessage(
@@ -399,7 +399,7 @@ export function buildOSAguardandoVerificacaoMessage(
   timeNome: string,
   usuarioNome: string,
 ): string {
-  return `A O.S. #${escapeNotificationHtml(String(osId))} — <strong>${escapeNotificationHtml(osTitulo)}</strong> do time <strong>${escapeNotificationHtml(timeNome)}</strong> foi enviada para verificação por <strong>${escapeNotificationHtml(usuarioNome)}</strong>.`;
+  return `A OS #${escapeNotificationHtml(String(osId))} — <strong>${escapeNotificationHtml(osTitulo)}</strong> do time <strong>${escapeNotificationHtml(timeNome)}</strong> foi enviada para verificação por <strong>${escapeNotificationHtml(usuarioNome)}</strong>.`;
 }
 
 // O motivo fica dentro de <strong> e em uma só linha porque o NotificationMessage só
@@ -412,11 +412,11 @@ export function buildOSVerificacaoMessage(
   dataEvento: string,
   justificativa?: string | null,
 ): string {
-  const os = `A O.S. #${escapeNotificationHtml(String(osId))} — <strong>${escapeNotificationHtml(osTitulo)}</strong>`;
+  const os = `A OS #${escapeNotificationHtml(String(osId))} — <strong>${escapeNotificationHtml(osTitulo)}</strong>`;
   const autor = `<strong>${escapeNotificationHtml(usuarioNome)}</strong> (Monitoramento), em ${escapeNotificationHtml(dataEvento)}`;
 
   if (resultado === "aprovada") {
-    return `${os} foi aprovada na verificação por ${autor}. Ela voltou para o time em Review: o líder deve registrar o resumo das atividades para concluí-la.`;
+    return `${os} foi aprovada na verificação por ${autor}. Ela voltou para o time em revisão: o líder deve registrar o resumo das atividades para concluí-la.`;
   }
 
   const motivo = escapeNotificationHtml((justificativa ?? "").replace(/\s+/g, " ").trim());

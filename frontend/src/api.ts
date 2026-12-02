@@ -840,6 +840,7 @@ export function atualizarOrdemServico(
   data: {
     os_titulo?: string;
     os_descricao?: string;
+    os_status?: OrdemStatus;
     prioridade?: "baixa" | "media" | "alta" | "critica";
     data_limite?: string;
     id_time_responsavel?: string | number;

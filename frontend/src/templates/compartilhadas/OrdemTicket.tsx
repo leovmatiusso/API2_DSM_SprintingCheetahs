@@ -30,7 +30,7 @@ export function CabecalhoListaOS() {
     <div
       className={`bg-primary-muted text-primary sticky top-0 z-10 hidden items-center gap-x-4 rounded-lg px-4 py-2.5 text-sm font-semibold xl:grid ${COLUNAS_LISTA_OS}`}
     >
-      <span>O.S. Título</span>
+      <span>Título da OS</span>
       <span>Time responsável</span>
       <span>Departamento</span>
       <span className="text-center">Prioridade</span>
