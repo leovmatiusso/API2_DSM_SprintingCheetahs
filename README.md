@@ -165,6 +165,8 @@ O projeto está dividido em três Sprints, seguindo a metodologia ágil Scrum. O
 - O padrão de commits e a estratégia de branches pode ser visualizada em [GUIA.md](./docs/GUIA.md).
 - Para rodar o projeto clique em <a href="docs/Manual de Instalação.md">Manual de Instalação</a>. 
 - Para saber como usa-se o sistema clique em <a href="docs/Manual do Usuário.md">Manual do Usuário</a>.
+- Para acessar o "MVC" do projeto clique em <a href="docs/diagrama de classes.png">Diagrama de Classes</a>.
+- Para acessar a "Arquitetura de Microsserviços" do projeto clique em <a href="docs/diagrama de componentes.png">Diagrama de Componentes</a>.
 
 ### Histórico geral de alterações
 
