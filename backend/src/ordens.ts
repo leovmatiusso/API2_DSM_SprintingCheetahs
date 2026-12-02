@@ -83,6 +83,39 @@ function dataValida(data: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === data;
 }
 
+function dataHistorico(valor: unknown): string {
+  const data = String(valor ?? "");
+  const correspondencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
+  return correspondencia ? `${correspondencia[3]}/${correspondencia[2]}/${correspondencia[1]}` : data;
+}
+
+async function atualizarDetalhesHistoricoOS(
+  connection: Awaited<ReturnType<typeof pool.getConnection>>,
+  osId: string,
+  detalhes: string,
+): Promise<void> {
+  const [historicos] = await connection.execute<RowDataPacket[]>(
+    "SELECT MAX(historico_id) AS historico_id FROM historico_os WHERE os_id = ? AND tipo_acao = 'atualizado'",
+    [osId],
+  );
+  if (historicos[0]?.historico_id) {
+    await connection.execute(
+      "UPDATE historico_os SET detalhes = ? WHERE historico_id = ?",
+      [detalhes, historicos[0].historico_id],
+    );
+  }
+}
+
+const STATUS_LABEL_HISTORICO: Record<string, string> = {
+  aberta: "Aberta",
+  "em andamento": "Em andamento",
+  concluida: "Concluída",
+  teste: "Teste",
+  bloqueado: "Bloqueado",
+  review: "Review",
+  verificacao: "Verificação",
+};
+
 export async function ensureOsReportSchema(): Promise<void> {
   const [tables] = await pool.query<RowDataPacket[]>("SHOW TABLES LIKE 'anexo'");
   if (!tables.length) throw new Error("A tabela anexo não existe no banco de dados.");
@@ -576,7 +609,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
 
       const [historico] = await pool.execute<RowDataPacket[]>(
         `SELECT historico_id, os_id, os_titulo, tipo_acao, os_status,
-                id_time_responsavel, usuario_id, usuario_email,
+                id_time_responsavel, usuario_id, usuario_email, detalhes,
                 DATE_FORMAT(data_historico, '%Y-%m-%d %H:%i:%s') AS data_historico,
                 DATE_FORMAT(data_limite, '%Y-%m-%d') AS data_limite
            FROM historico_os WHERE os_id = ? ORDER BY historico_id DESC`,
@@ -921,12 +954,71 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         await connection.beginTransaction();
 
         const [times] = await connection.execute<RowDataPacket[]>(
-          "SELECT id_time FROM time WHERE id_time = ? LIMIT 1",
+          "SELECT id_time, nome_time FROM time WHERE id_time = ? LIMIT 1",
           [String(id_time_responsavel)],
         );
         if (!times[0]) {
           await connection.rollback();
           return res.status(400).json({ message: "Time responsável inválido." });
+        }
+
+        const detalhesAlteracoes: string[] = [];
+        if (String(os.id_time_responsavel ?? "") !== String(times[0].id_time)) {
+          detalhesAlteracoes.push(
+            `Equipe alterada: ${String(os.nome_time ?? "Sem equipe")} → ${String(times[0].nome_time)}`,
+          );
+        }
+        const tituloAnterior = String(os.os_titulo ?? "").trim();
+        const tituloNovo = os_titulo.trim();
+        if (tituloAnterior !== tituloNovo) {
+          detalhesAlteracoes.push(`Nome alterado: ${tituloAnterior} → ${tituloNovo}`);
+        }
+        const descricaoAnterior = String(os.os_descricao ?? "").trim();
+        if (descricaoAnterior !== os_descricao.trim()) {
+          detalhesAlteracoes.push("Descrição atualizada");
+        }
+        const prazoAnterior = String(os.data_limite ?? "");
+        if (prazoAnterior !== data_limite) {
+          detalhesAlteracoes.push(`Prazo alterado: ${dataHistorico(prazoAnterior)} → ${dataHistorico(data_limite)}`);
+        }
+        const prioridadeAnterior = String(os.prioridade ?? "").toLowerCase();
+        const prioridadeNova = prioridade.toLowerCase();
+        if (prioridadeAnterior !== prioridadeNova) {
+          const nomesPrioridade: Record<string, string> = {
+            baixa: "Baixa",
+            media: "Média",
+            alta: "Alta",
+            critica: "Crítica",
+          };
+          detalhesAlteracoes.push(
+            `Prioridade alterada: ${nomesPrioridade[prioridadeAnterior] ?? prioridadeAnterior} → ${nomesPrioridade[prioridadeNova] ?? prioridadeNova}`,
+          );
+        }
+
+        if (equipamentos !== undefined) {
+          const [atuais] = await connection.execute<RowDataPacket[]>(
+            `SELECT e.nome_equipamento, i.quantidade
+               FROM item_equipamento_os i
+               JOIN equipamentos e ON e.equipamento_id = i.equipamento_id
+              WHERE i.os_id = ?`,
+            [osId],
+          );
+          const anteriores = new Map<string, { nome: string; quantidade: number }>(
+            atuais.map((item) => [
+              String(item.nome_equipamento).toLocaleLowerCase(),
+              { nome: String(item.nome_equipamento), quantidade: Number(item.quantidade) },
+            ]),
+          );
+          for (const [chave, item] of itens) {
+            const anterior = anteriores.get(chave);
+            if (!anterior) detalhesAlteracoes.push(`Equipamento adicionado: ${item.nome} (quantidade: ${item.quantidade})`);
+            else if (anterior.quantidade !== item.quantidade) {
+              detalhesAlteracoes.push(`Quantidade de ${item.nome} alterada de ${anterior.quantidade} para ${item.quantidade}`);
+            }
+          }
+          for (const [chave, anterior] of anteriores) {
+            if (!itens.has(chave)) detalhesAlteracoes.push(`Equipamento removido: ${anterior.nome}`);
+          }
         }
 
         await connection.execute(
@@ -961,6 +1053,9 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
               [osId, equipamentoId, item.quantidade],
             );
           }
+        }
+        if (detalhesAlteracoes.length) {
+          await atualizarDetalhesHistoricoOS(connection, osId, detalhesAlteracoes.join("; "));
         }
 
         await connection.commit();
@@ -1123,6 +1218,12 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
           });
         }
 
+        await atualizarDetalhesHistoricoOS(
+          connection,
+          osId,
+          `Status alterado: ${STATUS_LABEL_HISTORICO[statusAtual] ?? statusAtual} → ${STATUS_LABEL_HISTORICO[statusNovo] ?? statusNovo}`,
+        );
+
         const statusEvento = statusNovo === "concluida" || statusNovo === "bloqueado";
         let mensagem = buildStatusNotificationMessage(os.os_status as string | null, statusNovo);
         if (statusEvento) {
@@ -1271,6 +1372,12 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
           await connection.rollback();
           return res.status(409).json({ message: "Esta O.S. já foi verificada." });
         }
+
+        await atualizarDetalhesHistoricoOS(
+          connection,
+          osId,
+          `Status alterado: ${STATUS_LABEL_HISTORICO[os.os_status as string] ?? os.os_status} → ${STATUS_LABEL_HISTORICO[statusNovo] ?? statusNovo}`,
+        );
 
         await connection.execute(
           `INSERT INTO os_verificacoes (os_id, resultado, justificativa, usuario_id)

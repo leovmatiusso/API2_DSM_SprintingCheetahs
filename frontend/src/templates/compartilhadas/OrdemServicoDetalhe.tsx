@@ -516,6 +516,12 @@ export default function OrdemServicoDetalhe() {
       try {
         const resposta = await getOrdem(osId);
         setOrdem(resposta.ordem);
+        try {
+          const respostaHistorico = await getHistoricoOS(osId);
+          setEventosHistorico(respostaHistorico.historico);
+        } catch (errorHistorico) {
+          setErroHistorico(errorHistorico instanceof Error ? errorHistorico.message : "Não foi possível carregar o histórico da OS.");
+        }
         setModalEdicaoAberto(false);
       } catch (error) {
         if (timeMudou && error instanceof ApiError && error.status === 404) {
@@ -1138,7 +1144,7 @@ export default function OrdemServicoDetalhe() {
                     key={item.historico_id}
                     tipo={item.tipo_acao}
                     titulo={tituloHistorico(item)}
-                    descricao={`Status: ${item.os_status}${item.nome_time ? ` · Equipe: ${item.nome_time}` : ""}${item.data_limite ? ` · Prazo: ${formatarData(item.data_limite)}` : ""}`}
+                    descricao={item.detalhes || `Status: ${item.os_status}${item.nome_time ? ` · Equipe: ${item.nome_time}` : ""}${item.data_limite ? ` · Prazo: ${formatarData(item.data_limite)}` : ""}`}
                     usuario={item.usuario_email ?? "E-mail não identificado"}
                     data={dataHistorico(item.data_historico)}
                   />

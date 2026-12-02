@@ -345,6 +345,7 @@ CREATE TABLE historico_os (
         'verificacao'
     ) NOT NULL DEFAULT 'aberta',
     data_limite DATE NOT NULL,
+    detalhes TEXT NULL,
 
     FOREIGN KEY (id_time_responsavel) REFERENCES time(id_time)
 );

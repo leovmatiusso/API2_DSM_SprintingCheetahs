@@ -89,6 +89,7 @@ export interface HistoricoAtividadeItem {
   usuario_email: string | null;
   data_historico: string;
   data_limite: string;
+  detalhes?: string | null;
 }
 
 export interface RegistroHistorico {
