@@ -29,10 +29,10 @@ export const LIMITE_RESUMO_OS = 500;
 export const MENSAGEM_RESUMO_OBRIGATORIO = "O resumo da OS é obrigatório";
 export const MENSAGEM_RESUMO_LIMITE = `O resumo pode ter até ${LIMITE_RESUMO_OS} caracteres.`;
 export const MENSAGEM_RESUMO_SEM_PERMISSAO =
-  "Somente o líder da equipe responsável pode ver e registrar o resumo desta O.S.";
-export const MENSAGEM_RESUMO_JA_CONCLUIDA = "Esta O.S. já foi concluída.";
+  "Somente o líder da equipe responsável pode ver e registrar o resumo desta OS.";
+export const MENSAGEM_RESUMO_JA_CONCLUIDA = "Esta OS já foi concluída.";
 export const MENSAGEM_RESUMO_AGUARDA_APROVACAO =
-  "O resumo só pode ser registrado depois que a O.S. for aprovada na verificação do monitoramento.";
+  "O resumo só pode ser registrado depois que a OS for aprovada na verificação do monitoramento.";
 
 type RequireRole = (...roles: Role[]) => RequestHandler;
 
@@ -230,7 +230,7 @@ export function createOsResumoRouter(requireRole: RequireRole): Router {
 
         await connection.commit();
         return res.json({
-          message: "Resumo registrado e O.S. concluída com sucesso.",
+          message: "Resumo registrado e OS concluída com sucesso.",
           resumo: validacao.resumo,
           os: { id: String(os.os_id), status: "concluida" },
         });

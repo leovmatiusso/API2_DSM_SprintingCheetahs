@@ -318,14 +318,14 @@ app.post("/api/login", async (req, res) => {
   const { email, password } = req.body as { email?: string; password?: string };
 
   if (!email || !password) {
-    return res.status(400).json({ message: "Email e senha são obrigatórios." });
+    return res.status(400).json({ message: "E-mail e senha são obrigatórios." });
   }
 
   try {
     const user = await getUserByEmail(email);
 
     if (!user || !(await verifyPassword(password, user.senha_hash))) {
-      return res.status(401).json({ message: "Email ou senha inválidos." });
+      return res.status(401).json({ message: "E-mail ou senha inválidos." });
     }
 
     if (!Boolean(user.ativo)) {
@@ -415,7 +415,7 @@ app.post("/api/users", requireRole("superusuario", "gestor"), async (req, res) =
   };
 
   if (!name?.trim() || !email?.trim() || !password || !role) {
-    return res.status(400).json({ message: "Nome, email, senha e perfil são obrigatórios." });
+    return res.status(400).json({ message: "Nome, e-mail, senha e perfil são obrigatórios." });
   }
   if (!validRoles.includes(role)) return res.status(400).json({ message: "Perfil inválido." });
   if (password.length < 6) return res.status(400).json({ message: "A senha deve possuir pelo menos 6 caracteres." });
@@ -433,7 +433,7 @@ app.post("/api/users", requireRole("superusuario", "gestor"), async (req, res) =
     );
     if (existing.length) {
       await connection.rollback();
-      return res.status(409).json({ message: "Este email já está cadastrado." });
+      return res.status(409).json({ message: "Este e-mail já está cadastrado." });
     }
 
     if (timeIdFinal) {
@@ -510,7 +510,7 @@ app.put("/api/users/:id", requireRole("superusuario"), async (req, res) => {
       );
       if (duplicate.length) {
         await connection.rollback();
-        return res.status(409).json({ message: "Este email já está cadastrado." });
+        return res.status(409).json({ message: "Este e-mail já está cadastrado." });
       }
     }
 
@@ -851,11 +851,11 @@ app.patch("/api/os/:id/concluir", requireRole("gestor", "comercial", "suporte", 
     }
 
     if (rows[0].os_status !== "review" || String(rows[0].time_responsavel_id) !== String(user.id)) {
-      return res.status(403).json({ message: "Somente o responsável do time pode concluir uma O.S. em revisão." });
+      return res.status(403).json({ message: "Somente o responsável do time pode concluir uma OS em revisão." });
     }
 
     if (!isTimeMonitoramento(rows[0].departamento as string | null)) {
-      return res.status(409).json({ message: "A O.S. precisa ser aprovada na verificação do monitoramento para ser concluída." });
+      return res.status(409).json({ message: "A OS precisa ser aprovada na verificação do monitoramento para ser concluída." });
     }
 
     const connection = await pool.getConnection();

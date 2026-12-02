@@ -106,7 +106,7 @@ export default function MinhaConta({ modal = false, onClose }: MinhaContaProps) 
 
         <Input label="Nome" value={name} readOnly />
 
-        <Input label="Email" value={email} readOnly />
+        <Input label="E-mail" value={email} readOnly />
 
         <Input label="Perfil" value={roleLabels[role] ?? role} readOnly />
 

@@ -136,7 +136,7 @@ export default function NovaOrdemServico() {
             setOrigemNome(`Projeto: ${projeto.nome}`);
             setOrigemCancelada(
               projeto.status === "cancelado" || projeto.status === "concluido"
-                ? `Este projeto está ${projeto.status === "cancelado" ? "cancelado" : "concluído"}. Altere o status do projeto para abrir novas O.S.`
+                ? `Este projeto está ${projeto.status === "cancelado" ? "cancelado" : "concluído"}. Altere o status do projeto para abrir novas OS.`
                 : null,
             );
           }
@@ -146,7 +146,7 @@ export default function NovaOrdemServico() {
             setOrigemNome(`Manutenção: ${manutencao.resumo || `#${manutencao.id}`}`);
             setOrigemCancelada(
               manutencao.status_manutencao === "cancelada" || manutencao.status_manutencao === "concluida"
-                ? `Esta manutenção está ${manutencao.status_manutencao === "cancelada" ? "cancelada" : "concluída"}. Altere o status da manutenção para abrir novas O.S.`
+                ? `Esta manutenção está ${manutencao.status_manutencao === "cancelada" ? "cancelada" : "concluída"}. Altere o status da manutenção para abrir novas OS.`
                 : null,
             );
           }
@@ -294,7 +294,7 @@ export default function NovaOrdemServico() {
     setErro(null);
 
     if (!origemValida) {
-      setErro("Abra a O.S. a partir de um projeto ou de uma manutenção.");
+      setErro("Abra a OS a partir de um projeto ou de uma manutenção.");
       return;
     }
 
@@ -381,9 +381,9 @@ export default function NovaOrdemServico() {
             Nova Ordem de Serviço
           </h1>
           <p className="text-text-muted mb-6 text-sm">
-            Uma O.S. só pode ser criada a partir de um projeto ou de uma
+            Uma OS só pode ser criada a partir de um projeto ou de uma
             manutenção existente. Abra o projeto ou a manutenção desejada e
-            clique em &quot;Nova O.S.&quot;.
+            clique em &quot;Nova OS&quot;.
           </p>
           <Button variant="outline" onClick={() => navigate(-1)}>
             Voltar
@@ -800,7 +800,7 @@ export default function NovaOrdemServico() {
           >
             {enviando
               ? "Enviando..."
-              : "Solicitar O.S."}
+              : "Solicitar OS"}
           </Button>
         </div>
       </form>

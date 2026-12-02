@@ -13,7 +13,7 @@ export const monitoramentoRoutes = (
           title="Execução — Monitoramento"
           description="Área de trabalho para acompanhamento e monitoramento dos sistemas e equipamentos."
           items={[
-            "Visualizar O.S. atribuídas",
+            "Visualizar OS atribuídas",
             "Acompanhar sistemas e equipamentos",
             "Registrar ocorrências e testes",
             "Atualizar andamento",

@@ -273,6 +273,7 @@ export default function OrdemServicoDetalhe() {
 
   const [tituloEdit, setTituloEdit] = useState("");
   const [descricaoEdit, setDescricaoEdit] = useState("");
+  const [statusEdit, setStatusEdit] = useState<OrdemStatus>("aberta");
   const [prioridadeEdit, setPrioridadeEdit] = useState<PrioridadeValor | "">("media");
   const [dataLimiteEdit, setDataLimiteEdit] = useState("");
   const [timeResponsavelIdEdit, setTimeResponsavelIdEdit] = useState("");
@@ -352,6 +353,7 @@ export default function OrdemServicoDetalhe() {
           setOrdem(o);
           setTituloEdit(o.titulo || "");
           setDescricaoEdit(o.descricao || "");
+          setStatusEdit(o.status);
           setPrioridadeEdit(o.prioridade || "media");
           setDataLimiteEdit(o.data_limite ? o.data_limite.split("T")[0] : "");
           setTimeResponsavelIdEdit(o.time?.id || "");
@@ -383,7 +385,7 @@ export default function OrdemServicoDetalhe() {
       } catch (error) {
         if (!ativo) return;
         if (error instanceof ApiError && error.status === 410) {
-          mostrarAvisoOS("success", "O.S. já verificada", error.message);
+          mostrarAvisoOS("success", "OS já verificada", error.message);
           navigate(ROTA_LISTA_OS, { replace: true });
           return;
         }
@@ -451,6 +453,7 @@ export default function OrdemServicoDetalhe() {
 
   const abrirModalEdicao = async () => {
     if (ordem) {
+      setStatusEdit(ordem.status);
       setTimeResponsavelIdEdit(ordem.time?.id || "");
       setEquipamentosEdit(
         ordem.equipamentos.map((eq) => ({
@@ -491,14 +494,16 @@ export default function OrdemServicoDetalhe() {
       setSalvandoEdicao(true);
       setErroEdicao(null);
 
-      await atualizarOrdemServico(osId, {
+      const dadosEdicao = {
         os_titulo: tituloEdit.trim(),
         os_descricao: descricaoEdit.trim(),
-        prioridade: prioridadeEdit as any,
+        prioridade: prioridadeEdit,
         data_limite: dataLimiteEdit,
         id_time_responsavel: timeResponsavelIdEdit,
         equipamentos: equipamentosParaPayload(equipamentosEdit),
-      });
+        ...(currentUser?.role === "superusuario" ? { os_status: statusEdit } : {}),
+      };
+      await atualizarOrdemServico(osId, dadosEdicao);
       await salvarAnexosEdicao("os", osId, anexosNovosEdit, anexosRemovidosEdit);
 
       window.dispatchEvent(new Event("notifications:refresh"));
@@ -508,8 +513,8 @@ export default function OrdemServicoDetalhe() {
         const nomeTime = times.find((time) => time.id === timeResponsavelIdEdit)?.nome_time;
         mostrarAvisoOS(
           "success",
-          "O.S. encaminhada",
-          `A O.S. foi encaminhada para o time ${nomeTime ?? "selecionado"}.`,
+          "OS encaminhada",
+          `A OS foi encaminhada para o time ${nomeTime ?? "selecionado"}.`,
         );
       }
 
@@ -580,7 +585,7 @@ export default function OrdemServicoDetalhe() {
     try {
       const resposta = await excluirOrdemServico(ordem.id);
       window.dispatchEvent(new Event("notifications:refresh"));
-      mostrarAvisoOS("success", "O.S. excluída", resposta.message);
+      mostrarAvisoOS("success", "OS excluída", resposta.message);
       navigate(ROTA_LISTA_OS, { replace: true });
     } catch (error) {
       setErroExclusao(error instanceof Error ? error.message : "Não foi possível excluir a ordem de serviço.");
@@ -601,7 +606,7 @@ export default function OrdemServicoDetalhe() {
       return;
     }
     if (!resumoLiberado) {
-      mostrarFeedbackResumo("error", "O resumo só pode ser registrado depois que a O.S. for aprovada na verificação do monitoramento.");
+      mostrarFeedbackResumo("error", "O resumo só pode ser registrado depois que a OS for aprovada na verificação do monitoramento.");
       return;
     }
 
@@ -651,7 +656,7 @@ export default function OrdemServicoDetalhe() {
       navigate(ROTA_LISTA_OS);
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
-        mostrarAvisoOS("success", "O.S. já verificada", error.message);
+        mostrarAvisoOS("success", "OS já verificada", error.message);
         navigate(ROTA_LISTA_OS, { replace: true });
         return;
       }
@@ -697,12 +702,12 @@ export default function OrdemServicoDetalhe() {
               <div className="flex items-center gap-3">
                 {(!emVerificacao || podeEditarOSDuranteVerificacao) && (
                   <Button variant="outline" onClick={abrirModalEdicao}>
-                    Editar O.S.
+                    Editar OS
                   </Button>
                 )}
                 {podeExcluir && (
                   <Button variant="danger" onClick={() => setConfirmarExclusao(true)}>
-                    Excluir O.S.
+                    Excluir OS
                   </Button>
                 )}
                 <Button variant="outline" onClick={() => navigate(-1)}>
@@ -769,8 +774,8 @@ export default function OrdemServicoDetalhe() {
                 </div>
                 <p className="text-text mt-2 mb-2 text-sm leading-6">
                   {responsavelDoTime
-                    ? "Registre o resumo das atividades abaixo para concluir esta O.S."
-                    : "O líder do time deve registrar o resumo das atividades para concluir esta O.S."}
+                    ? "Registre o resumo das atividades abaixo para concluir esta OS."
+                    : "O líder do time deve registrar o resumo das atividades para concluir esta OS."}
                 </p>
                 <p className="text-text-muted m-0 text-xs">
                   {ordem.aprovada_verificacao.usuario ?? "Monitoramento"} em {ordem.aprovada_verificacao.data}
@@ -785,8 +790,8 @@ export default function OrdemServicoDetalhe() {
                     <h2 id="resumo-os" className="text-text m-0 text-base font-bold">Resumo das atividades</h2>
                     <p className="text-text-muted mt-1 mb-0 text-sm">
                       {osConcluida
-                        ? "Resumo registrado. Esta O.S. já foi concluída."
-                        : "Registre em poucas palavras o trabalho realizado pela equipe. Ao registrar o resumo, a O.S. será concluída."}
+                        ? "Resumo registrado. Esta OS já foi concluída."
+                        : "Registre em poucas palavras o trabalho realizado pela equipe. Ao registrar o resumo, a OS será concluída."}
                     </p>
                   </div>
                   <span className="text-text-muted text-xs">{resumoOS.length}/{LIMITE_RESUMO_OS}</span>
@@ -818,10 +823,10 @@ export default function OrdemServicoDetalhe() {
                 className="border-primary bg-primary-muted mb-8 rounded-lg border p-4 md:p-5"
               >
                 <h2 id="verificacao-os" className="text-text m-0 text-base font-bold">
-                  Esta O.S. aguarda a sua verificação
+                  Esta OS aguarda a sua verificação
                 </h2>
                 <p className="text-text-muted mt-1 mb-4 text-sm">
-                  Aprove para devolver a O.S. à equipe, que registrará o resumo e a concluirá, ou reprove para bloqueá-la.
+                  Aprove para devolver a OS à equipe, que registrará o resumo e a concluirá, ou reprove para bloqueá-la.
                 </p>
 
                 {reprovando ? (
@@ -1177,7 +1182,7 @@ export default function OrdemServicoDetalhe() {
       {confirmarExclusao && ordem && (
         <ModalConfirmacao
           titulo="Excluir ordem de serviço"
-          descricao={`Tem certeza que deseja excluir a O.S. "${ordem.titulo}"? Esta ação não pode ser desfeita. Os anexos, equipamentos e o histórico de verificações dela também serão excluídos.`}
+          descricao={`Tem certeza que deseja excluir a OS "${ordem.titulo}"? Esta ação não pode ser desfeita. Os anexos, equipamentos e o histórico de verificações dela também serão excluídos.`}
           confirmar="Excluir"
           textoEnviando="Excluindo..."
           perigo
@@ -1194,7 +1199,7 @@ export default function OrdemServicoDetalhe() {
       {confirmarAprovacao && (
         <ModalConfirmacao
           titulo="Aprovar verificação"
-          descricao="A O.S. voltará para a equipe responsável (Review) como aprovada. O líder do time registrará o resumo das atividades para concluí-la."
+          descricao="A OS voltará para a equipe responsável (Revisão) como aprovada. O líder do time registrará o resumo das atividades para concluí-la."
           confirmar="Aprovar"
           enviando={enviandoVerificacao}
           erro={erroVerificacao}
@@ -1284,11 +1289,29 @@ export default function OrdemServicoDetalhe() {
             )}
 
             <form onSubmit={handleSalvarEdicao} className="space-y-6">
+              {currentUser?.role === "superusuario" && (
+                <Select
+                  id="edit-os-status"
+                  label="Status"
+                  value={statusEdit}
+                  onChange={(event) => setStatusEdit(event.target.value as OrdemStatus)}
+                  required
+                >
+                  <option value="aberta">Aberta</option>
+                  <option value="em andamento">Em andamento</option>
+                  <option value="teste">Teste</option>
+                  <option value="review">Revisão</option>
+                  <option value="verificacao">Verificação</option>
+                  <option value="bloqueado">Bloqueado</option>
+                  <option value="concluida">Concluída</option>
+                </Select>
+              )}
+
               <div className="grid grid-cols-1 gap-x-7 gap-y-6 md:grid-cols-3">
                 <div className="md:col-span-2">
                   <Input
                     id="edit-os-titulo"
-                    label="Título da O.S."
+                    label="Título da OS"
                     value={tituloEdit}
                     onChange={(event) => setTituloEdit(event.target.value)}
                     placeholder="Ex.: Configuração de equipamentos"
@@ -1341,7 +1364,7 @@ export default function OrdemServicoDetalhe() {
                   onChange={(e) => setDescricaoEdit(e.target.value)}
                   className="border-border bg-bg text-text w-full rounded-lg border p-3.5 text-sm leading-6 focus:ring-2 focus:ring-primary focus:outline-none"
                   rows={4}
-                  placeholder="Descreva detalhadamente as instruções para a O.S..."
+                  placeholder="Descreva detalhadamente as instruções para a OS..."
                   required
                 />
               </div>

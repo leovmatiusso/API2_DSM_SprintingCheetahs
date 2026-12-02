@@ -10,7 +10,7 @@ export type StatusOSFluxo =
 export type ErroTransicaoOS = { status: 400 | 403 | 409; message: string };
 
 export const MENSAGEM_APROVADA_REGISTRAR_RESUMO =
-  "Esta O.S. foi aprovada na verificação. O líder do time deve registrar o resumo das atividades para concluí-la.";
+  "Esta OS foi aprovada na verificação. O líder do time deve registrar o resumo das atividades para concluí-la.";
 
 export function isCriticalPriority(prioridade: string | null | undefined): boolean {
   const normalizada = String(prioridade ?? "").trim().toLowerCase();
@@ -47,13 +47,13 @@ export function validarTransicaoOS(
   if (statusAtual === statusNovo) return null;
 
   if (statusAtual === "concluida") {
-    return { status: 409, message: "Uma O.S. concluída não pode voltar para outra etapa." };
+    return { status: 409, message: "Uma OS concluída não pode voltar para outra etapa." };
   }
 
   if (statusAtual === "verificacao") {
     return {
       status: 409,
-      message: "Esta O.S. está em verificação: somente o monitoramento pode aprová-la ou reprová-la.",
+      message: "Esta OS está em verificação: somente o monitoramento pode aprová-la ou reprová-la.",
     };
   }
 
@@ -67,22 +67,22 @@ export function validarTransicaoOS(
   if (superusuario && !(statusAtual === "review" && statusNovo === "verificacao")) {
     return {
       status: 403,
-      message: "O superusuário só pode enviar uma O.S. em Review para verificação.",
+      message: "O superusuário só pode enviar uma OS em revisão para verificação.",
     };
   }
 
   if (statusNovo === "verificacao") {
     if (statusAtual !== "review") {
-      return { status: 409, message: "A O.S. precisa passar por Review antes da verificação." };
+      return { status: 409, message: "A OS precisa passar por revisão antes da verificação." };
     }
     if (!responsavelDoTime) {
       return {
         status: 403,
-        message: "Somente o líder do time responsável pode enviar a O.S. para verificação.",
+        message: "Somente o líder do time responsável pode enviar a OS para verificação.",
       };
     }
     if (timeMonitoramento) {
-      return { status: 409, message: "O.S. do time de monitoramento não passa por verificação." };
+      return { status: 409, message: "OS do time de monitoramento não passa por verificação." };
     }
     return null;
   }
@@ -91,14 +91,14 @@ export function validarTransicaoOS(
     return statusAtual === "bloqueado"
       ? {
           status: 409,
-          message: "Resolva o bloqueio e envie a O.S. para Teste antes de uma nova revisão.",
+          message: "Resolva o bloqueio e envie a OS para Teste antes de uma nova revisão.",
         }
       : null;
   }
 
   if (statusAtual === "review") {
     if (!responsavelDoTime) {
-      return { status: 403, message: "Somente o responsável do time pode decidir uma O.S. em revisão." };
+      return { status: 403, message: "Somente o responsável do time pode decidir uma OS em revisão." };
     }
     if (!["teste", "bloqueado", "concluida"].includes(statusNovo)) {
       return { status: 400, message: "Na revisão, escolha Teste, Bloqueada ou Concluída." };
@@ -108,8 +108,8 @@ export function validarTransicaoOS(
       return {
         status: 409,
         message: timeMonitoramento
-          ? "Para concluir a O.S., registre o resumo das atividades."
-          : "A O.S. precisa ser aprovada na verificação do monitoramento e ter o resumo registrado para ser concluída.",
+          ? "Para concluir a OS, registre o resumo das atividades."
+          : "A OS precisa ser aprovada na verificação do monitoramento e ter o resumo registrado para ser concluída.",
       };
     }
     return null;
@@ -120,12 +120,12 @@ export function validarTransicaoOS(
       ? null
       : {
           status: 403,
-          message: "Somente o responsável do time pode liberar a O.S. bloqueada para Teste.",
+          message: "Somente o responsável do time pode liberar a OS bloqueada para Teste.",
         };
   }
 
   if (statusNovo === "bloqueado" || statusNovo === "concluida") {
-    return { status: 409, message: "A O.S. precisa passar por Review antes de ser bloqueada ou concluída." };
+    return { status: 409, message: "A OS precisa passar por revisão antes de ser bloqueada ou concluída." };
   }
 
   return null;

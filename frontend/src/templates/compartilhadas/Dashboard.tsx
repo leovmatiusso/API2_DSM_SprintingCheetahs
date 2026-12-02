@@ -126,7 +126,7 @@ export default function Dashboard() {
 
           {user.role === "suporte" && (
             <Card className="lg:col-span-4">
-              <div className="mb-6"><p className="text-text text-2xl font-bold">Minhas O.S. por equipe</p></div>
+              <div className="mb-6"><p className="text-text text-2xl font-bold">Minhas OS por equipe</p></div>
               <div className="space-y-5">
                 {[
                   { nome: "Produção", color: "bg-blue-300", value: resumo?.ordens.porDepartamento.producao },

@@ -27,12 +27,12 @@ export type OrigemOS = "projeto" | "manutencao";
 
 const PERFIS_QUE_EXCLUEM: Role[] = ["gestor", "superusuario", "comercial", "suporte"];
 
-export const MENSAGEM_EXCLUSAO_SEM_PERMISSAO = "Você não tem permissão para excluir esta O.S.";
+export const MENSAGEM_EXCLUSAO_SEM_PERMISSAO = "Você não tem permissão para excluir esta OS.";
 export const MENSAGEM_EXCLUSAO_CONCLUIDA =
-  "Uma O.S. concluída não pode ser excluída, pois já faz parte do histórico do projeto/manutenção.";
-export const MENSAGEM_EXCLUSAO_VERIFICACAO = "A O.S. não pode ser excluída durante a verificação.";
+  "Uma OS concluída não pode ser excluída, pois já faz parte do histórico do projeto/manutenção.";
+export const MENSAGEM_EXCLUSAO_VERIFICACAO = "A OS não pode ser excluída durante a verificação.";
 export const MENSAGEM_EXCLUSAO_ORIGEM_CONCLUIDA =
-  "Não é possível excluir a O.S. de um projeto ou manutenção que já foi concluído.";
+  "Não é possível excluir a OS de um projeto ou manutenção que já foi concluído.";
 
 export function origemDaOS(os: { projeto_id: number | string | null; manutencao_id: number | string | null }): OrigemOS {
   return os.projeto_id != null ? "projeto" : "manutencao";
@@ -131,7 +131,7 @@ export function createOsExclusaoRouter(requireRole: RequireRole): Router {
         );
         if (!resultado.affectedRows) {
           await connection.rollback();
-          return res.status(409).json({ message: "A O.S. mudou de etapa e não pode mais ser excluída." });
+          return res.status(409).json({ message: "A OS mudou de etapa e não pode mais ser excluída." });
         }
 
         // Aviso ao time e ao líder (sem vínculo com a O.S., que já não existe).

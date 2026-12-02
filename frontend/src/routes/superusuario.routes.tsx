@@ -30,7 +30,7 @@ export const superusuarioRoutes = (
             items={[
               "Filtrar ações por usuário, data e tipo",
               "Consultar alterações de contas e permissões",
-              "Visualizar registros relacionados às O.S.",
+              "Visualizar registros relacionados às OS",
               "Manter rastreabilidade das operações",
             ]}
           />
@@ -41,13 +41,13 @@ export const superusuarioRoutes = (
         path="/equipes"
         element={
           <Modulo
-            title="Equipes"
-            description="Cadastro e organização das equipes que participam do fluxo das O.S."
+            title="Times"
+            description="Cadastro e organização dos times que participam do fluxo das OS."
             items={[
-              "Cadastrar equipes",
-              "Adicionar ou remover usuários das equipes",
+              "Cadastrar times",
+              "Adicionar ou remover usuários dos times",
               "Definir responsáveis",
-              "Visualizar composição das equipes",
+              "Visualizar composição dos times",
             ]}
           />
         }

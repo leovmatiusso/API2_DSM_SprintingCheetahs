@@ -305,7 +305,7 @@ export default function Times() {
       <Content>
         {/* Cabeçalho */}
 
-        <Header icon={UsersRound} title="Times" subtitle="Gerencie as equipes e seus integrantes.">
+        <Header icon={UsersRound} title="Times" subtitle="Gerencie os times e seus integrantes.">
           <Button type="button" variant="primary" size="lg" onClick={() => setMostrarTime(true)}>
             <span className="flex items-center gap-2">
               <Plus size={19} />

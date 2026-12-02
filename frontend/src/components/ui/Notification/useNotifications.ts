@@ -45,8 +45,8 @@ function getNotificationType(item: Awaited<ReturnType<typeof getNotificacoes>>["
   const title = item.titulo.toLowerCase();
   if (title === "ordem de serviço concluída".toLowerCase()) return "osConcluida";
   if (title === "ordem de serviço bloqueada".toLowerCase()) return "osBloqueada";
-  if (title === "o.s. aguardando revisão") return "osRevisao";
-  if (title === "o.s. aguardando verificação") return "osVerificacao";
+  if (title === "os aguardando revisão") return "osRevisao";
+  if (title === "os aguardando verificação") return "osVerificacao";
   if (title === "ordem de serviço excluída".toLowerCase()) return "danger";
   if (title.startsWith("nova ordem de serviço")) return "novaOS";
   return "success";
@@ -61,9 +61,9 @@ function getToastTitle(item: Awaited<ReturnType<typeof getNotificacoes>>["notifi
     case "osBloqueada":
       return "Ordem de Serviço bloqueada";
     case "osRevisao":
-      return "O.S. aguardando revisão";
+      return "OS aguardando revisão";
     case "osVerificacao":
-      return "O.S. aguardando verificação";
+      return "OS aguardando verificação";
     case "novoProjeto":
       return item.titulo || "Novo projeto";
     case "novaManutencao":
@@ -78,16 +78,16 @@ function getToastDescription(item: Awaited<ReturnType<typeof getNotificacoes>>["
   if (type === "novaOS") {
     const titulo = item.os_titulo ? `: ${item.os_titulo}` : "";
     const time = item.time_nome ? ` para o time ${item.time_nome}` : "";
-    return `Uma nova O.S. foi criada${titulo}${time}.`;
+    return `Uma nova OS foi criada${titulo}${time}.`;
   }
   if (type === "osConcluida") {
     return item.os_titulo
-      ? `A O.S. ${item.os_titulo} foi concluída.`
+      ? `A OS ${item.os_titulo} foi concluída.`
       : "Uma Ordem de Serviço foi concluída.";
   }
   if (type === "osBloqueada") {
     return item.os_titulo
-      ? `A O.S. ${item.os_titulo} foi bloqueada.`
+      ? `A OS ${item.os_titulo} foi bloqueada.`
       : "Uma Ordem de Serviço foi bloqueada.";
   }
   return item.mensagem || "Uma nova notificação foi recebida.";

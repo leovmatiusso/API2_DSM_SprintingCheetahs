@@ -14,10 +14,10 @@ export const gestorRoutes = (
       element={
         <Modulo
           title="Projetos"
-          description="Consulta dos projetos dos clientes e das O.S. relacionadas a cada projeto."
+          description="Consulta dos projetos dos clientes e das OS relacionadas a cada projeto."
           items={[
             "Consultar projetos",
-            "Visualizar O.S. vinculadas",
+            "Visualizar OS vinculadas",
             "Acompanhar histórico do projeto",
             "Identificar equipamentos e atendimentos anteriores",
           ]}
@@ -34,7 +34,7 @@ export const gestorRoutes = (
           items={[
             "Visualizar equipes",
             "Consultar usuários de cada equipe",
-            "Acompanhar O.S. atribuídas",
+            "Acompanhar OS atribuídas",
             "Organizar responsáveis",
           ]}
         />
@@ -46,9 +46,9 @@ export const gestorRoutes = (
       element={
         <Modulo
           title="Auditoria"
-          description="Consulta dos registros de alterações relevantes feitas nas O.S. e na operação."
+          description="Consulta dos registros de alterações relevantes feitas nas OS e na operação."
           items={[
-            "Quem alterou uma O.S.",
+            "Quem alterou uma OS",
             "Alterações de prioridade",
             "Encaminhamentos entre equipes",
             "Alterações de status e lançamentos",
