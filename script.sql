@@ -169,7 +169,7 @@ CREATE TABLE manutencoes (
     data_inicio_problema DATE NOT NULL,
     tipo_manutencao ENUM('corretiva', 'preventiva', 'evolutiva', 'adaptativa') NOT NULL,
     descricao_situacao TEXT NOT NULL,
-    status ENUM('aberta', 'em andamento', 'concluida', 'cancelada') NOT NULL DEFAULT 'aberta',
+    status ENUM('aberta', 'em_andamento', 'concluida', 'cancelada') NOT NULL DEFAULT 'aberta',
     data_criacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     projeto_id INT NULL,
     resumo VARCHAR(255) NULL,
@@ -570,10 +570,10 @@ INSERT INTO usuarios (nome, email, cargo, senha_hash, ativo, time_id) VALUES
 -- Times: apenas produção, software, implantação e monitoramento são alocados em times.
 -- Usuários de comercial e suporte não pertencem a times.
 INSERT INTO time (nome_time, email_time, departamento) VALUES
-('Software', NULL, 'software'),
-('Produção', NULL, 'producao'),
-('Implantação', NULL, 'implantacao'),
-('Monitoramento', NULL, 'monitoramento');
+('Time Software', NULL, 'software'),
+('Time Produção', NULL, 'producao'),
+('Time Implantação', NULL, 'implantacao'),
+('Time Monitoramento', NULL, 'monitoramento');
 
 UPDATE usuarios SET time_id = 1 WHERE id_usuario = 6;
 UPDATE usuarios SET time_id = 2 WHERE id_usuario = 5;

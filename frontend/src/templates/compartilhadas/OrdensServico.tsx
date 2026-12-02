@@ -100,7 +100,7 @@ export default function OrdensServico() {
               <ClipboardList size={32} />
             </div>
             <div>
-              <h1 className="text-text m-0 text-2xl leading-tight font-bold md:text-[32px]">
+              <h1 className="text-text m-0 text-2xl leading-tight font-bold">
                 Ordens de serviço
               </h1>
               <p className="text-text-muted mt-1 mb-0 text-sm md:text-base">

@@ -4,7 +4,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { atualizarManutencao } from "@/api";
 import { getCurrentUser } from "@/auth";
 
-const PERFIS_CONCLUEM_MANUTENCAO = ["gestor", "superusuario", "suporte"];
+const PERFIS_CONCLUEM_MANUTENCAO = ["gestor", "suporte"];
 
 export type StatusManutencaoValor = "aberta" | "em_andamento" | "concluida" | "cancelada";
 
@@ -36,10 +36,15 @@ export default function SeletorStatusManutencao({
   const [aberto, setAberto] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const podeConcluir = PERFIS_CONCLUEM_MANUTENCAO.includes(getCurrentUser()?.role ?? "");
-  const opcoes = (Object.keys(STATUS_MANUTENCAO_LABEL) as StatusManutencaoValor[]).filter(
-    (opcao) => opcao !== "concluida" || podeConcluir || status === "concluida",
-  );
+  const perfil = getCurrentUser()?.role;
+  const ehAdministrador = perfil === "superusuario";
+  const podeConcluir = ehAdministrador || PERFIS_CONCLUEM_MANUTENCAO.includes(perfil ?? "");
+  const todosOsStatus = Object.keys(STATUS_MANUTENCAO_LABEL) as StatusManutencaoValor[];
+  const opcoes = ehAdministrador
+    ? todosOsStatus
+    : todosOsStatus.filter(
+        (opcao) => opcao !== "concluida" || podeConcluir || status === "concluida",
+      );
 
   async function alterarStatus(novoStatus: StatusManutencaoValor) {
     const statusAnterior = status;
@@ -52,7 +57,11 @@ export default function SeletorStatusManutencao({
       window.dispatchEvent(new Event("notifications:refresh"));
     } catch (error) {
       onStatusChange(statusAnterior);
-      setErro(error instanceof Error ? error.message : "Não foi possível atualizar o status da manutenção.");
+      setErro(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível atualizar o status da manutenção.",
+      );
     } finally {
       setSalvando(false);
     }
@@ -88,7 +97,9 @@ export default function SeletorStatusManutencao({
               onClick={() => void alterarStatus(opcao)}
               className="text-text hover:bg-primary-muted flex w-full items-center justify-between rounded px-2 py-1.5 text-left transition disabled:cursor-default"
             >
-              <span className={`rounded px-2 py-0.5 text-xs font-medium ${STATUS_MANUTENCAO_CLASSE[opcao]}`}>
+              <span
+                className={`rounded px-2 py-0.5 text-xs font-medium ${STATUS_MANUTENCAO_CLASSE[opcao]}`}
+              >
                 {STATUS_MANUTENCAO_LABEL[opcao]}
               </span>
               {status === opcao && <Check size={15} className="text-primary" aria-hidden="true" />}
@@ -96,7 +107,14 @@ export default function SeletorStatusManutencao({
           ))}
         </span>
       )}
-      {erro && <span className="text-danger absolute top-full left-0 z-40 mt-1 w-56 rounded bg-bg p-2 text-xs shadow" role="alert">{erro}</span>}
+      {erro && (
+        <span
+          className="text-danger bg-bg absolute top-full left-0 z-40 mt-1 w-56 rounded p-2 text-xs shadow"
+          role="alert"
+        >
+          {erro}
+        </span>
+      )}
     </span>
   );
 }

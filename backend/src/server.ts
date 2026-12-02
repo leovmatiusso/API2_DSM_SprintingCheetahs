@@ -10,7 +10,7 @@ import { pool, runWithAuditActor } from "./db.js";
 import type { Role, User } from "./users.js";
 import type { Time } from "./times.js";
 import { createProjetosRouter, ensureProjectStatusSchema } from "./projetos.js";
-import { createManutencoesRouter } from "./manutencoes.js";
+import { createManutencoesRouter, ensureMaintenanceStatusSchema } from "./manutencoes.js";
 import { createOrdensRouter, ensureOsReportSchema, ensureOsVerificationSchema } from "./ordens.js";
 import { createOsExclusaoRouter } from "./os_exclusao.js";
 import { createOsResumoRouter, ensureOsResumoSchema } from "./os_resumo.js";
@@ -950,6 +950,7 @@ app.use((_req, res) => {
 async function startServer() {
   try {
     await ensureProjectStatusSchema();
+    await ensureMaintenanceStatusSchema();
     await ensureNotificationSchema();
     await ensureOsReportSchema();
     await ensureOsVerificationSchema();

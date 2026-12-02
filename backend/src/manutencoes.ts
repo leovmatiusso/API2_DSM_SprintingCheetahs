@@ -34,13 +34,30 @@ const PERFIS_CONSULTA: Role[] = [...PERFIS_COM_ACESSO, "superusuario"];
 
 const PRIORIDADES = ["baixa", "media", "alta", "critica"] as const;
 const STATUS_MANUTENCAO = ["aberta", "em_andamento", "concluida", "cancelada"] as const;
-const PERFIS_CONCLUEM_MANUTENCAO: Role[] = ["gestor", "superusuario", "suporte"];
+const PERFIS_CONCLUEM_MANUTENCAO: Role[] = ["gestor", "suporte"];
 
 type Tipo = (typeof TIPOS)[number];
 type Prioridade = (typeof PRIORIDADES)[number];
 type StatusManutencao = (typeof STATUS_MANUTENCAO)[number];
 
 type RequireRole = (...roles: Role[]) => RequestHandler;
+
+// Atualiza bancos antigos que guardavam "em andamento" com espaço no ENUM.
+export async function ensureMaintenanceStatusSchema(): Promise<void> {
+  const [columns] = await pool.query<RowDataPacket[]>("SHOW COLUMNS FROM manutencoes LIKE 'status'");
+  if (columns.length === 0) return;
+
+  const tipoColuna = String(columns[0].Type);
+  if (tipoColuna.includes("'em andamento'")) {
+    await pool.query(
+      "ALTER TABLE manutencoes MODIFY COLUMN status ENUM('aberta', 'em andamento', 'em_andamento', 'concluida', 'cancelada') NOT NULL DEFAULT 'aberta'",
+    );
+    await pool.query("UPDATE manutencoes SET status = 'em_andamento' WHERE status = 'em andamento'");
+    await pool.query(
+      "ALTER TABLE manutencoes MODIFY COLUMN status ENUM('aberta', 'em_andamento', 'concluida', 'cancelada') NOT NULL DEFAULT 'aberta'",
+    );
+  }
+}
 
 function veTodos(user: User): boolean {
   return PERFIS_VEEM_TODOS.includes(user.role);
@@ -463,12 +480,15 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
         return res.status(404).json({ message: "Manutenção não encontrada." });
       }
 
-      // Somente suporte, gestor e superusuário podem concluir a manutenção.
+      // O superusuário pode alterar qualquer status; suporte e gestor podem concluir manutenções.
+      const ehAdministrador = user.role === "superusuario";
+      const podeConcluirManutencao = ehAdministrador || PERFIS_CONCLUEM_MANUTENCAO.includes(user.role);
+
       if (
         typeof status_manutencao === "string" &&
         status_manutencao.toLowerCase() === "concluida" &&
         atual.status_manutencao !== "concluida" &&
-        !PERFIS_CONCLUEM_MANUTENCAO.includes(user.role)
+        !podeConcluirManutencao
       ) {
         return res.status(403).json({
           message: "Somente gestor, superusuário ou suporte podem concluir a manutenção.",

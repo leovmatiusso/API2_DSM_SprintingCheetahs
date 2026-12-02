@@ -25,8 +25,8 @@ const PERFIS_CONSULTA: Role[] = [...PERFIS_COM_ACESSO, "superusuario"];
 
 const PRIORIDADES = ["baixa", "media", "alta", "critica"] as const;
 const STATUS_PROJETO = ["aberto", "em_andamento", "concluido", "cancelado"] as const;
-// Comercial, gestor e superusuário podem concluir o projeto.
-const PERFIS_CONCLUEM_PROJETO: Role[] = ["comercial", "gestor", "superusuario"];
+// O superusuário pode alterar qualquer status; comercial e gestor podem concluir projetos.
+const PERFIS_CONCLUEM_PROJETO: Role[] = ["comercial", "gestor"];
 type Prioridade = (typeof PRIORIDADES)[number];
 type StatusProjeto = (typeof STATUS_PROJETO)[number];
 
@@ -211,7 +211,10 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
 
       const statusAnterior = String(rows[0].status ?? "aberto");
 
-      if (status === "concluido" && statusAnterior !== "concluido" && !PERFIS_CONCLUEM_PROJETO.includes(user.role)) {
+      const ehAdministrador = user.role === "superusuario";
+      const podeConcluirProjeto = ehAdministrador || PERFIS_CONCLUEM_PROJETO.includes(user.role);
+
+      if (status === "concluido" && statusAnterior !== "concluido" && !podeConcluirProjeto) {
         return res.status(403).json({
           message: "Somente comercial, gestor ou superusuário podem concluir o projeto.",
         });

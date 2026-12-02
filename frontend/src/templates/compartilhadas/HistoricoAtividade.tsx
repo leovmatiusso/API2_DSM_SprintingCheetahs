@@ -56,22 +56,49 @@ export default function HistoricoAtividade() {
   return (
     <main className="page min-h-full p-4 sm:p-5 md:p-8">
       <div className="mx-auto w-full max-w-[1320px]">
+
         <section className="mb-6 flex items-center gap-3 sm:mb-8 sm:gap-4">
           <div className="bg-primary-muted text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full sm:h-16 sm:w-16"><Activity size={28} /></div>
           <div><h1 className="text-text m-0 text-xl leading-tight font-bold sm:text-2xl md:text-[32px]">Histórico de atividade</h1><p className="text-text-muted mt-1 mb-0 text-sm md:text-base">Alterações registradas no sistema. Selecione um registro para abrir o item relacionado.</p></div>
         </section>
+
         <Card className="overflow-hidden rounded-lg border-0 p-0 shadow-none">
           <div className="border-border flex flex-col items-start gap-2 border-b px-3 py-4 sm:px-4">
             <label htmlFor="filtro-data-atividade" className="text-text-muted m-0 text-sm">Filtrar pela data da alteração:</label>
-            <div className="relative w-52"><CalendarDays size={18} aria-hidden="true" className="text-primary pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" /><input id="filtro-data-atividade" type="date" value={data} onChange={(event) => setData(event.target.value)} className="border-primary/30 bg-primary-muted text-text focus:border-primary focus:ring-primary/20 w-full rounded-lg border py-2 pr-3 pl-10 text-sm outline-none focus:ring-2" /></div>
+
+            <div className="relative w-52">
+              
+              <CalendarDays size={18} aria-hidden="true" className="text-primary pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
+
+              <input id="filtro-data-atividade" type="date" value={data} onChange={(event) => setData(event.target.value)} className="border-primary/30 bg-primary-muted text-text focus:border-primary focus:ring-primary/20 w-full rounded-lg border py-2 pr-3 pl-10 text-sm outline-none focus:ring-2" />
+            </div>
           </div>
+
           <div className="border-border w-full overflow-x-auto rounded-lg border">
             <table className="w-full min-w-[780px] border-collapse text-left text-sm">
-              <thead><tr className="bg-primary-muted text-text border-primary border"><th className="px-3 py-3">Data e hora</th><th className="px-3 py-3">E-mail</th><th className="px-3 py-3">Registro</th><th className="px-3 py-3">Ação</th><th className="px-3 py-3">Acessar</th></tr></thead>
+              <thead>
+                <tr className="bg-primary-muted text-text border-primary border">
+                  <th className="px-3 py-3">Data e hora</th>
+                  <th className="px-3 py-3">E-mail</th>
+                  <th className="px-3 py-3">Registro</th>
+                  <th className="px-3 py-3">Ação</th>
+                  <th className="px-3 py-3">Acessar</th></tr>
+              </thead>
+
               <tbody className="text-text">
-                {carregando ? <tr><td colSpan={5} className="px-3 py-6 text-center">Carregando histórico…</td></tr>
-                  : erro ? <tr><td colSpan={5} role="alert" className="px-3 py-6 text-center">{erro}</td></tr>
-                  : registros.length === 0 ? <tr><td colSpan={5} className="px-3 py-6 text-center">Nenhuma alteração encontrada.</td></tr>
+                {carregando ? 
+                <tr>
+                  <td colSpan={5} className="px-3 py-6 text-center">Carregando histórico…</td>
+                </tr>
+                  : erro ? 
+                  
+                  <tr>
+                    <td colSpan={5} role="alert" className="px-3 py-6 text-center">{erro}</td>
+                  </tr>
+                  : registros.length === 0 ? 
+                  <tr>
+                    <td colSpan={5} className="px-3 py-6 text-center">Nenhuma alteração encontrada.</td>
+                    </tr>
                   : registros.map((item) => {
                     const dados = dadosObjeto(item.dados);
                     const href = destino(item, dados);
@@ -86,6 +113,7 @@ export default function HistoricoAtividade() {
           </div>
           <p className="text-text-muted px-3 py-2 text-xs">Exibindo até 500 registros mais recentes.</p>
         </Card>
+
       </div>
     </main>
   );

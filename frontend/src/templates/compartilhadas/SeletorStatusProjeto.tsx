@@ -24,10 +24,15 @@ export default function SeletorStatusProjeto({
   const [aberto, setAberto] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const podeConcluir = PERFIS_CONCLUEM_PROJETO.includes(getCurrentUser()?.role ?? "");
-  const opcoes = (Object.keys(STATUS_PROJETO_LABEL) as StatusProjeto[]).filter(
-    (opcao) => opcao !== "concluido" || podeConcluir || status === "concluido",
-  );
+  const perfil = getCurrentUser()?.role;
+  const ehAdministrador = perfil === "superusuario";
+  const podeConcluir = ehAdministrador || PERFIS_CONCLUEM_PROJETO.includes(perfil ?? "");
+  const todosOsStatus = Object.keys(STATUS_PROJETO_LABEL) as StatusProjeto[];
+  const opcoes = ehAdministrador
+    ? todosOsStatus
+    : todosOsStatus.filter(
+        (opcao) => opcao !== "concluido" || podeConcluir || status === "concluido",
+      );
 
   async function alterarStatus(novoStatus: StatusProjeto) {
     const statusAnterior = status;
@@ -40,7 +45,9 @@ export default function SeletorStatusProjeto({
       window.dispatchEvent(new Event("notifications:refresh"));
     } catch (error) {
       onStatusChange(statusAnterior);
-      setErro(error instanceof Error ? error.message : "Não foi possível atualizar o status do projeto.");
+      setErro(
+        error instanceof Error ? error.message : "Não foi possível atualizar o status do projeto.",
+      );
     } finally {
       setSalvando(false);
     }
@@ -76,7 +83,9 @@ export default function SeletorStatusProjeto({
               onClick={() => void alterarStatus(opcao)}
               className="text-text hover:bg-primary-muted flex w-full items-center justify-between rounded px-2 py-1.5 text-left transition disabled:cursor-default"
             >
-              <span className={`rounded px-2 py-0.5 text-xs font-medium ${STATUS_PROJETO_CLASSE[opcao]}`}>
+              <span
+                className={`rounded px-2 py-0.5 text-xs font-medium ${STATUS_PROJETO_CLASSE[opcao]}`}
+              >
                 {STATUS_PROJETO_LABEL[opcao]}
               </span>
               {status === opcao && <Check size={15} className="text-primary" aria-hidden="true" />}
@@ -84,7 +93,14 @@ export default function SeletorStatusProjeto({
           ))}
         </span>
       )}
-      {erro && <span className="text-danger absolute top-full left-0 z-30 mt-1 w-56 rounded bg-bg p-2 text-xs shadow" role="alert">{erro}</span>}
+      {erro && (
+        <span
+          className="text-danger bg-bg absolute top-full left-0 z-30 mt-1 w-56 rounded p-2 text-xs shadow"
+          role="alert"
+        >
+          {erro}
+        </span>
+      )}
     </span>
   );
 }
