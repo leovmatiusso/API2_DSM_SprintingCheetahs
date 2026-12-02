@@ -32,7 +32,6 @@ import Textarea from "@/components/ui/Textarea";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
-import { isTimeMonitoramento } from "./osEstilos";
 import { somarEquipamento } from "./CampoEquipamentos";
 
 import "@/style/NovaOrdemServico.css";
@@ -88,6 +87,8 @@ export default function NovaOrdemServico() {
       ? `/manutencoes-totais/${manutencaoOrigemId}`
       : "/dashboard";
   const [origemNome, setOrigemNome] = useState<string | null>(null);
+  // Projeto/manutenção cancelado ou concluído não recebe novas O.S. até mudar de status.
+  const [origemCancelada, setOrigemCancelada] = useState<string | null>(null);
 
   const inputArquivo = useRef<HTMLInputElement>(null);
   const [projeto, setProjeto] = useState("");
@@ -131,11 +132,23 @@ export default function NovaOrdemServico() {
       try {
         if (projetoOrigemId) {
           const { projeto } = await getProjeto(projetoOrigemId);
-          if (ativo) setOrigemNome(`Projeto: ${projeto.nome}`);
+          if (ativo) {
+            setOrigemNome(`Projeto: ${projeto.nome}`);
+            setOrigemCancelada(
+              projeto.status === "cancelado" || projeto.status === "concluido"
+                ? `Este projeto está ${projeto.status === "cancelado" ? "cancelado" : "concluído"}. Altere o status do projeto para abrir novas O.S.`
+                : null,
+            );
+          }
         } else if (manutencaoOrigemId) {
           const { manutencao } = await getManutencao(manutencaoOrigemId);
           if (ativo) {
             setOrigemNome(`Manutenção: ${manutencao.resumo || `#${manutencao.id}`}`);
+            setOrigemCancelada(
+              manutencao.status_manutencao === "cancelada" || manutencao.status_manutencao === "concluida"
+                ? `Esta manutenção está ${manutencao.status_manutencao === "cancelada" ? "cancelada" : "concluída"}. Altere o status da manutenção para abrir novas O.S.`
+                : null,
+            );
           }
         }
       } catch (error) {
@@ -285,6 +298,11 @@ export default function NovaOrdemServico() {
       return;
     }
 
+    if (origemCancelada) {
+      setErro(origemCancelada);
+      return;
+    }
+
     if (!timeResponsavel) {
       setErro("Selecione o time responsável.");
       return;
@@ -399,6 +417,12 @@ export default function NovaOrdemServico() {
           {origemNome && (
             <p className="text-text mt-4 mb-0 text-sm font-semibold">
               Vinculada a — {origemNome}
+            </p>
+          )}
+
+          {origemCancelada && (
+            <p className="mt-4 mb-0 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {origemCancelada}
             </p>
           )}
 
@@ -772,7 +796,7 @@ export default function NovaOrdemServico() {
             type="submit"
             variant="primary"
             size="lg"
-            disabled={enviando}
+            disabled={enviando || Boolean(origemCancelada)}
           >
             {enviando
               ? "Enviando..."

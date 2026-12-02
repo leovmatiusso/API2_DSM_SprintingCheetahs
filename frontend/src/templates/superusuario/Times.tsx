@@ -14,8 +14,6 @@ import CadastroTimes from "../compartilhadas/CadastroTimes";
 import { Main, Content, Header } from "../compartilhadas/Base";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import FeedbackMessage from "@/components/ui/FeedbackMessage";
-import Checkbox from "@/components/ui/Checkbox";
-import useSelecao from "@/hooks/useSelecao";
 import SearchFilter from "@/components/ui/SearchFilter";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import getInitials from "@/utils/getInitials";
@@ -82,7 +80,6 @@ export default function Times() {
 
       setTimes(timesResult.times);
       setUsers(usersResult.users);
-      prune(timesResult.times.map((t) => t.id));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao carregar times.");
     } finally {
@@ -106,9 +103,6 @@ export default function Times() {
   const totalPaginas = Math.ceil(filteredTimes.length / ITENS_POR_PAGINA);
   const paginaAtual = Math.min(pagina, Math.max(0, totalPaginas - 1));
   const timesDaPagina = filteredTimes.slice(paginaAtual * ITENS_POR_PAGINA, (paginaAtual + 1) * ITENS_POR_PAGINA);
-
-  const { selectedIds, toggleSelected, toggleAllVisible, allSelected, prune } =
-    useSelecao(filteredTimes);
 
   useEffect(() => {
     if (isAllowed) {
@@ -336,16 +330,6 @@ export default function Times() {
             filterPlaceholder="Selecione uma equipe"
           />
 
-          <button
-            type="button"
-            onClick={toggleAllVisible}
-            aria-pressed={allSelected}
-            className="bg-primary-muted text-text mb-2 flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-3 text-left text-xs font-semibold @3xl:px-5 @3xl:py-3 @3xl:text-sm"
-          >
-            <Checkbox checked={allSelected} />
-            {selectedIds.length} Selecionados
-          </button>
-
           {loading ? (
             <p className="text-text-muted px-5 py-4">Carregando times...</p>
           ) : filteredTimes.length === 0 ? (
@@ -355,27 +339,11 @@ export default function Times() {
           ) : (
             <div className="divide-border divide-y">
               {timesDaPagina.map((time) => {
-                const isSelected = selectedIds.includes(time.id);
-
                 return (
                   <div
                     key={time.id}
-                    className="border-border grid grid-cols-[28px_40px_minmax(0,1fr)_36px] items-center gap-3 px-3 py-4 @3xl:grid-cols-[28px_40px_minmax(130px,1.1fr)_minmax(110px,0.8fr)_36px] @3xl:gap-4 @4xl:grid-cols-[28px_40px_minmax(130px,1.1fr)_minmax(120px,1fr)_minmax(110px,0.8fr)_36px] @6xl:grid-cols-[28px_40px_minmax(130px,1.1fr)_minmax(120px,1fr)_minmax(150px,1.2fr)_minmax(110px,0.8fr)_36px]"
+                    className="border-border grid grid-cols-[40px_minmax(0,1fr)_36px] items-center gap-3 px-3 py-4 @3xl:grid-cols-[40px_minmax(130px,1.1fr)_minmax(110px,0.8fr)_36px] @3xl:gap-4 @4xl:grid-cols-[40px_minmax(130px,1.1fr)_minmax(120px,1fr)_minmax(110px,0.8fr)_36px] @6xl:grid-cols-[40px_minmax(130px,1.1fr)_minmax(120px,1fr)_minmax(150px,1.2fr)_minmax(110px,0.8fr)_36px]"
                   >
-                    {/* Check */}
-
-                    <button
-                      type="button"
-                      onClick={() => toggleSelected(time.id)}
-                      aria-label={
-                        isSelected ? `Desmarcar ${time.nome_time}` : `Selecionar ${time.nome_time}`
-                      }
-                      aria-pressed={isSelected}
-                      className="flex size-4 cursor-pointer items-center justify-center"
-                    >
-                      <Checkbox checked={isSelected} />
-                    </button>
-
                     {/* Avatar */}
                     <div className="bg-primary-muted text-primary flex h-10 w-10 items-center justify-center rounded-full text-xs font-semibold">
                       {getInitials(time.nome_time)}

@@ -469,7 +469,7 @@ export default function OrdemServicoDetalhe() {
       try {
         const { getTimes } = await import("@/api");
         const respostaTimes = await getTimes();
-        setTimes(respostaTimes.times.filter((time) => !isTimeMonitoramento(time.departamento)));
+        setTimes(respostaTimes.times);
       } catch (e) {
         console.error("Erro ao carregar times", e);
       } finally {

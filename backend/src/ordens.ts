@@ -198,6 +198,14 @@ async function ensureOsStatusEnum(): Promise<void> {
 //  projeto:    gestor, comercial e superusuário (todos) | produção/software/implantação/monitoramento (só se o
 //              projeto tiver O.S. do seu time)
 //  manutenção: gestor, suporte e superusuário (todas) | produção/software/implantação/monitoramento (idem)
+// Projeto/manutenção cancelado ou concluído não recebe novas O.S. até mudar de status.
+// Retorna a situação (masculino) para a mensagem, ou null quando pode criar.
+function situacaoQueBloqueiaNovaOS(status: string): "cancelado" | "concluído" | null {
+  if (status === "cancelado" || status === "cancelada") return "cancelado";
+  if (status === "concluido" || status === "concluida") return "concluído";
+  return null;
+}
+
 async function podeCriarNaOrigem(
   user: User,
   tipo: "projeto" | "manutencao",
@@ -735,6 +743,24 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
     try {
       if (!(await podeCriarNaOrigem(user, origemTipo, origemId))) {
         return res.status(404).json({ message: "Projeto ou manutenção não encontrado." });
+      }
+
+      // Projeto/manutenção cancelado não recebe novas O.S. até mudar de status.
+      const [origens] = await pool.execute<RowDataPacket[]>(
+        origemTipo === "projeto"
+          ? "SELECT status FROM projetos WHERE projeto_id = ? LIMIT 1"
+          : "SELECT status FROM manutencoes WHERE manutencao_id = ? LIMIT 1",
+        [origemId],
+      );
+      const statusOrigem = String(origens[0]?.status ?? "");
+      const situacaoOrigem = situacaoQueBloqueiaNovaOS(statusOrigem);
+      if (situacaoOrigem) {
+        return res.status(409).json({
+          message:
+            origemTipo === "projeto"
+              ? `Este projeto está ${situacaoOrigem}. Altere o status do projeto para abrir novas O.S.`
+              : `Esta manutenção está ${situacaoOrigem === "cancelado" ? "cancelada" : "concluída"}. Altere o status da manutenção para abrir novas O.S.`,
+        });
       }
 
       const [times] = await pool.execute<RowDataPacket[]>(

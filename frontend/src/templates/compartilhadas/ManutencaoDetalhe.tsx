@@ -258,6 +258,11 @@ export default function ManutencaoDetalhe() {
             <OrdensDoItem
               ordens={manutencao.ordens}
               novaOsPath={`/os/nova-os?manutencao=${manutencao.id}`}
+              bloqueioNovaOs={
+                manutencao.status_manutencao === "cancelada" || manutencao.status_manutencao === "concluida"
+                  ? `Manutenção ${manutencao.status_manutencao === "cancelada" ? "cancelada" : "concluída"}: não é possível abrir novas O.S. Altere o status da manutenção para liberar.`
+                  : null
+              }
             />
           </>
         )}

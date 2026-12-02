@@ -20,12 +20,10 @@ import Button from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import Cadastro from "../compartilhadas/Cadastro";
 import { Main, Content, Header } from "../compartilhadas/Base";
-import Checkbox from "@/components/ui/Checkbox";
 import SearchFilter from "@/components/ui/SearchFilter";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import EditButton from "@/components/ui/EditMenu";
 import EditModal from "@/components/ui/EditModal";
-import useSelecao from "@/hooks/useSelecao";
 import getInitials from "@/utils/getInitials";
 import FeedbackMessage from "@/components/ui/FeedbackMessage";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -79,7 +77,6 @@ export default function Usuarios() {
     try {
       const result = await getUsers();
       setUsers(result.users);
-      prune(result.users.map((u) => u.id));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao carregar usuários.");
     } finally {
@@ -195,9 +192,6 @@ export default function Usuarios() {
   const paginaAtual = Math.min(pagina, Math.max(0, totalPaginas - 1));
   const usersDaPagina = filteredUsers.slice(paginaAtual * ITENS_POR_PAGINA, (paginaAtual + 1) * ITENS_POR_PAGINA);
 
-  const { selectedIds, toggleSelected, toggleAllVisible, allSelected, prune } =
-    useSelecao(filteredUsers);
-
   if (mostrarCadastro) {
     return (
       <Cadastro
@@ -296,16 +290,6 @@ export default function Usuarios() {
             filterPlaceholder="Selecione um cargo"
           />
 
-          <button
-            type="button"
-            onClick={toggleAllVisible}
-            aria-pressed={allSelected}
-            className="bg-primary-muted text-text mb-2 flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-3 text-left text-xs font-semibold @3xl:px-5 @3xl:py-3 @3xl:text-sm"
-          >
-            <Checkbox checked={allSelected} />
-            {selectedIds.length} Selecionados
-          </button>
-
           {loading ? (
             <p className="text-text-muted px-5 py-4">Carregando usuários...</p>
           ) : filteredUsers.length === 0 ? (
@@ -315,23 +299,11 @@ export default function Usuarios() {
           ) : (
             <div className="divide-border divide-y">
               {usersDaPagina.map((user) => {
-                const isSelected = selectedIds.includes(user.id);
-
                 return (
                   <div
                     key={user.id}
-                    className="grid grid-cols-[28px_40px_minmax(0,1fr)_36px] items-center gap-3 px-3 py-3 @3xl:grid-cols-[28px_40px_minmax(80px,1.1fr)_minmax(120px,0.8fr)_36px] @3xl:gap-4 @6xl:grid-cols-[28px_40px_minmax(150px,1.1fr)_minmax(170px,1.2fr)_minmax(120px,0.8fr)_36px]"
+                    className="grid grid-cols-[40px_minmax(0,1fr)_36px] items-center gap-3 px-3 py-3 @3xl:grid-cols-[40px_minmax(80px,1.1fr)_minmax(120px,0.8fr)_36px] @3xl:gap-4 @6xl:grid-cols-[40px_minmax(150px,1.1fr)_minmax(170px,1.2fr)_minmax(120px,0.8fr)_36px]"
                   >
-                    <button
-                      type="button"
-                      onClick={() => toggleSelected(user.id)}
-                      aria-label={isSelected ? `Desmarcar ${user.name}` : `Selecionar ${user.name}`}
-                      aria-pressed={isSelected}
-                      className="flex size-4 cursor-pointer items-center justify-center"
-                    >
-                      <Checkbox checked={isSelected} />
-                    </button>
-
                     <div
                       className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-semibold ${user.active ? "bg-primary-muted text-primary" : "bg-primary-muted/50 text-primary/50"}`}
                     >

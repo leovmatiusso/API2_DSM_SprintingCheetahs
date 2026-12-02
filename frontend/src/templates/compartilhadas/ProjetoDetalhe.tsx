@@ -274,6 +274,11 @@ export default function ProjetoDetalhe() {
             <OrdensDoItem
               ordens={projeto.ordens}
               novaOsPath={`/os/nova-os?projeto=${projeto.id}`}
+              bloqueioNovaOs={
+                projeto.status === "cancelado" || projeto.status === "concluido"
+                  ? `Projeto ${projeto.status === "cancelado" ? "cancelado" : "concluído"}: não é possível abrir novas O.S. Altere o status do projeto para liberar.`
+                  : null
+              }
             />
           </>
         )}

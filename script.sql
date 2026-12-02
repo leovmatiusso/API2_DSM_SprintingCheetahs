@@ -14,6 +14,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS item_equipamento_manutencao;
 DROP TABLE IF EXISTS item_equipamento_projeto;
 DROP TABLE IF EXISTS item_equipamento_os;
+DROP TABLE IF EXISTS os_verificacoes;
 DROP TABLE IF EXISTS anexo;
 DROP TABLE IF EXISTS manutencoes;
 DROP TABLE IF EXISTS projetos;
@@ -208,7 +209,7 @@ CREATE TABLE anexo (
     anexo_tamanho BIGINT UNSIGNED NULL,
     data_anexo DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_usuario_envio INT NULL,
-    -- TRUE = relatório (automático de projeto/manutenção ou de teste da O.S.); FALSE = anexo comum
+    -- TRUE = relatório (automático de projeto/manutenção ou de teste da O.S.), FALSE = anexo comum
     relatorio BOOLEAN NOT NULL DEFAULT FALSE,
     manutencao_id INT NULL,
     projeto_id INT NULL,

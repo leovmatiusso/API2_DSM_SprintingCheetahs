@@ -19,9 +19,12 @@ const ITENS_POR_PAGINA = 10;
 export default function OrdensDoItem({
   ordens,
   novaOsPath,
+  bloqueioNovaOs,
 }: {
   ordens: OrdemServicoResumo[];
   novaOsPath: string;
+  // Quando informado, o botão "Nova O.S." fica desabilitado e a mensagem explica o motivo.
+  bloqueioNovaOs?: string | null;
 }) {
   const navigate = useNavigate();
   const [modo, setModo] = useModoVisualizacao("ordens-do-item");
@@ -63,7 +66,11 @@ export default function OrdensDoItem({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 lg:justify-end">
           {lista.length > 0 && <FiltrosOS ordens={lista} filtros={filtros} onChange={(novosFiltros) => { setPagina(0); setFiltros(novosFiltros); }} />}
           <AlternarVisualizacao modo={modo} onChange={setModo} />
-          <Button onClick={() => navigate(novaOsPath)}>
+          <Button
+            onClick={() => navigate(novaOsPath)}
+            disabled={Boolean(bloqueioNovaOs)}
+            title={bloqueioNovaOs ?? undefined}
+          >
             <span className="flex items-center gap-2">
               <Plus size={18} />
               Nova O.S.
@@ -71,6 +78,12 @@ export default function OrdensDoItem({
           </Button>
         </div>
       </div>
+
+      {bloqueioNovaOs && (
+        <p className="border-border bg-bg-secondary text-text-muted mb-6 rounded-lg border px-4 py-3 text-sm" role="status">
+          {bloqueioNovaOs}
+        </p>
+      )}
 
       {lista.length === 0 ? (
         <p className="text-text-muted text-sm">

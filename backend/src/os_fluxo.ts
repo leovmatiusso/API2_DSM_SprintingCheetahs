@@ -29,7 +29,8 @@ export function isTimeSoftware(departamento: string | null | undefined): boolean
   return String(departamento ?? "").toLowerCase().includes("software");
 }
 
-// O monitoramento verifica as O.S. de outros times: nenhuma O.S. pode ser atribuída a ele.
+// Identifica o time de monitoramento: verifica as O.S. dos outros times e, nas próprias O.S.,
+// conclui direto pelo resumo, sem passar por verificação.
 export function isTimeMonitoramento(departamento: string | null | undefined): boolean {
   return String(departamento ?? "").toLowerCase().includes("monitoramento");
 }
