@@ -71,10 +71,11 @@ export function DistribuicaoDepartamentos({
   let deslocamento = 0;
 
   return (
-    <Painel titulo={titulo} subtitulo={subtitulo}>
-      <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-around">
+    <Painel titulo={titulo} subtitulo={subtitulo} contentClassName="@container p-4">
+      {/* Rosca e legenda lado a lado só quando o próprio card tem espaço. */}
+      <div className="flex flex-col items-center gap-5 @md:flex-row @md:justify-around">
         <div
-          className="relative size-36 shrink-0"
+          className="relative size-32 shrink-0 @md:size-36"
           role="img"
           aria-label={`Total de ${total} ordens de serviço`}
         >
@@ -112,7 +113,7 @@ export function DistribuicaoDepartamentos({
           </div>
         </div>
 
-        <ul className="m-0 w-full max-w-xs list-none space-y-3 p-0">
+        <ul className="m-0 w-full max-w-xs min-w-0 list-none space-y-3 p-0">
           {dados.map((item) => (
             <li key={item.chave} className="flex items-center justify-between gap-3 text-sm">
               <span className="flex min-w-0 items-center gap-2">
@@ -120,9 +121,9 @@ export function DistribuicaoDepartamentos({
                   className="size-3 shrink-0 rounded-full"
                   style={{ backgroundColor: item.cor }}
                 />
-                <span className="truncate">{item.rotulo}</span>
+                <span className="min-w-0 break-words">{item.rotulo}</span>
               </span>
-              <span className="shrink-0 text-right">
+              <span className="shrink-0 text-right whitespace-nowrap">
                 <strong>{item.total}</strong>
                 <span className="text-text-muted ml-1 text-xs">
                   ({total ? Math.round((item.total / total) * 100) : 0}%)
@@ -335,10 +336,11 @@ export function DistribuicaoPrioridades({ ordens }: { ordens: OrdemServicoResumo
   let deslocamento = 0;
 
   return (
-    <Painel titulo="OS por prioridade" subtitulo="Total de OS por prioridade">
-      <div className="flex flex-col items-center justify-center gap-5 sm:flex-row sm:justify-around">
+    <Painel titulo="OS por prioridade" subtitulo="Total de OS por prioridade" contentClassName="@container p-4">
+      {/* Rosca e legenda lado a lado só quando o próprio card tem espaço. */}
+      <div className="flex flex-col items-center justify-center gap-5 @md:flex-row @md:justify-around">
         <div
-          className="relative size-36 shrink-0"
+          className="relative size-32 shrink-0 @md:size-36"
           role="img"
           aria-label={`Prioridades de ${total} ordens de serviço`}
         >
@@ -377,15 +379,15 @@ export function DistribuicaoPrioridades({ ordens }: { ordens: OrdemServicoResumo
           </div>
         </div>
 
-        <ul className="m-0 w-full max-w-xs list-none space-y-3 p-0">
+        <ul className="m-0 w-full max-w-xs min-w-0 list-none space-y-3 p-0">
           {dados.map((item) => (
             <li key={item.prioridade} className="flex items-center justify-between gap-3 text-sm">
-              <span className="flex items-center gap-2">
-                <i className="size-3 rounded-full" style={{ backgroundColor: item.cor }} />
-                {PRIORIDADE_LABEL[item.prioridade]}
+              <span className="flex min-w-0 items-center gap-2">
+                <i className="size-3 shrink-0 rounded-full" style={{ backgroundColor: item.cor }} />
+                <span className="min-w-0 break-words">{PRIORIDADE_LABEL[item.prioridade]}</span>
               </span>
 
-              <span>
+              <span className="shrink-0 whitespace-nowrap">
                 <strong>{item.total}</strong>
                 <span className="text-text-muted ml-1 text-xs">
                   ({total ? Math.round((item.total / total) * 100) : 0}%)
