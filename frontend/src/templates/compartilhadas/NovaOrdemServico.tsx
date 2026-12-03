@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import {
   ChangeEvent,
   FormEvent,
@@ -123,7 +124,7 @@ export default function NovaOrdemServico() {
 
   const user = getCurrentUser();
 
-  const manutencao = user?.role === "suporte" || Boolean(manutencaoOrigemId);
+  const manutencao = user?.role === CARGOS.SUPORTE || Boolean(manutencaoOrigemId);
 
   useEffect(() => {
     let ativo = true;

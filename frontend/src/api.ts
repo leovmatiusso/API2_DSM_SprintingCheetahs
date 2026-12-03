@@ -1,4 +1,5 @@
 import type { LoginResponse, Role, Time, User } from "./types";
+import type { Departamento } from "./cargos";
 import { getToken, logout as clearSession } from "./auth";
 
 const API_URL = (
@@ -184,7 +185,7 @@ export function getTimes(): Promise<{ times: Time[] }> {
 
 export function createTime(data: {
   nome_time: string;
-  departamento: string;
+  departamento: Departamento;
   responsavel_id: string | null;
   usuarios_ids: string[];
 }): Promise<{ time: Time }> {
@@ -198,7 +199,7 @@ export function updateTime(
   id: string,
   data: {
     nome_time: string;
-    departamento: string;
+    departamento: Departamento;
     responsavel_id: string | null;
     usuarios_ids: string[];
   },

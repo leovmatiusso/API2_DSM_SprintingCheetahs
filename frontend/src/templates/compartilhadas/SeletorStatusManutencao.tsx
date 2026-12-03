@@ -1,10 +1,12 @@
+import { CARGOS } from "@/cargos";
 import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
 import { atualizarManutencao } from "@/api";
 import { getCurrentUser } from "@/auth";
+import type { Role } from "@/types";
 
-const PERFIS_CONCLUEM_MANUTENCAO = ["gestor", "suporte"];
+const PERFIS_CONCLUEM_MANUTENCAO: Role[] = [CARGOS.GESTOR, CARGOS.SUPORTE];
 
 export type StatusManutencaoValor = "aberta" | "em_andamento" | "concluida" | "cancelada";
 
@@ -37,8 +39,8 @@ export default function SeletorStatusManutencao({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const perfil = getCurrentUser()?.role;
-  const ehAdministrador = perfil === "superusuario";
-  const podeConcluir = ehAdministrador || PERFIS_CONCLUEM_MANUTENCAO.includes(perfil ?? "");
+  const ehAdministrador = perfil === CARGOS.SUPER_USUARIO;
+  const podeConcluir = ehAdministrador || (perfil !== undefined && PERFIS_CONCLUEM_MANUTENCAO.includes(perfil));
   const todosOsStatus = Object.keys(STATUS_MANUTENCAO_LABEL) as StatusManutencaoValor[];
   const opcoes = ehAdministrador
     ? todosOsStatus

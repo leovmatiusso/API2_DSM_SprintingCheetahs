@@ -37,14 +37,14 @@ CREATE TABLE usuarios (
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     cargo ENUM(
-        'superusuario',
-        'gestor',
-        'comercial',
-        'suporte',
-        'producao',
-        'software',
-        'implantacao',
-        'monitoramento'
+        'Super-Usuário',
+        'Gestor',
+        'Comercial',
+        'Suporte',
+        'Produção',
+        'Software',
+        'Implantação',
+        'Monitoramento'
     ) NOT NULL,
     senha_hash VARCHAR(255) NOT NULL,
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
@@ -560,22 +560,22 @@ DELIMITER ;
 -- =====================================================
 
 INSERT INTO usuarios (nome, email, cargo, senha_hash, ativo, time_id) VALUES
-('Administrador do Sistema', 'admin@empresa.com', 'superusuario', 'scrypt:f423adce56b0c68ef13f54a9a6dab911:d753c6bbe0ca0c1e217477833b09319af62e801615f6d0ae19df3f13deedf61c1b28a892d61d04cfad09b23357fa150bd3718c88b17ebc2ee240495119661c73', TRUE, NULL),
-('Gestor', 'gestor@empresa.com', 'gestor', 'scrypt:e6bc28adde569978437137eb4249a2b2:338ff8c098c765e2f5bd5ea44ca91d1c94e99efba278b4196b1cbe8aa346bb8f8c9c41ee8cff0513aeeb59c2ad11557e9ec1b3b7553d599438edb6d3c908cea8', TRUE, NULL),
-('Comercial', 'comercial@empresa.com', 'comercial', 'scrypt:8a78c314b6510531d0cba3fac701d8ac:8aeeb8710808b31ef709b5a8b1e43e5f1cc18b49b2ae5db34485d638ddd590f6e91239d9adc2a02b663669c500ff2005d8102612c3503583d02e5e0fca580521', TRUE, NULL),
-('Suporte', 'suporte@empresa.com', 'suporte', 'scrypt:24c3fea94bc378d0c3ce81162201e610:161b1c9ea0ffb3d9b6fc4ac7fe22c1ef9cb0d2399840a61347a30cbe51b04fb1c44c1c46677fa43b52fe4e56ae1756fa6e0a2331dfdc5182abc2b6f7c8139622', TRUE, NULL),
-('Produção', 'producao@empresa.com', 'producao', 'scrypt:3e15643b6efea99e9c5e8337224ce6da:43e47af515c456c9d3b79e35b4fdc214145daafddf9db3433785dad3ac8574ee1711a04a1f71e882413e0d2a4e95d52bfbf0a0f22cd1ecfc4f717f8737821134', TRUE, NULL),
-('Software', 'software@empresa.com', 'software', 'scrypt:e0fbf81ea30fb0310350d12fc6e0858b:7dc391979d9f6500ee85685b7ba3229a1928bdbb6bd4cb03ff158a2949b695755918dd4c58a8e132809010cb44a660bd50c31e6b0f2ab8d40c2c7d5ad7296805', TRUE, NULL),
-('Implantação', 'implantacao@empresa.com', 'implantacao', 'scrypt:f79381f899e0a9b58754f1b02fd5b8aa:83f75865934992466e1b8292036a9b77d26823541a59a686ea54d6d32d8a89bc891af6059d32989c4f315befc8981ac0ea57ba7778da739690b1520aaa959366', TRUE, NULL),
-('Monitoramento', 'monitoramento@empresa.com', 'monitoramento', 'scrypt:10e30fc14d0eab11e4582007171557a0:15d1449e09830e09fb99910527f8250ce63ef1f3d9a1ad2f4202c010249610a9de8ef7ecb377846da9a0826e3e866a954b0d855962505044d3e699b9827550a8', TRUE, NULL);
+('Administrador do Sistema', 'admin@empresa.com', 'Super-Usuário', 'scrypt:f423adce56b0c68ef13f54a9a6dab911:d753c6bbe0ca0c1e217477833b09319af62e801615f6d0ae19df3f13deedf61c1b28a892d61d04cfad09b23357fa150bd3718c88b17ebc2ee240495119661c73', TRUE, NULL),
+('Gestor', 'gestor@empresa.com', 'Gestor', 'scrypt:e6bc28adde569978437137eb4249a2b2:338ff8c098c765e2f5bd5ea44ca91d1c94e99efba278b4196b1cbe8aa346bb8f8c9c41ee8cff0513aeeb59c2ad11557e9ec1b3b7553d599438edb6d3c908cea8', TRUE, NULL),
+('Comercial', 'comercial@empresa.com', 'Comercial', 'scrypt:8a78c314b6510531d0cba3fac701d8ac:8aeeb8710808b31ef709b5a8b1e43e5f1cc18b49b2ae5db34485d638ddd590f6e91239d9adc2a02b663669c500ff2005d8102612c3503583d02e5e0fca580521', TRUE, NULL),
+('Suporte', 'suporte@empresa.com', 'Suporte', 'scrypt:24c3fea94bc378d0c3ce81162201e610:161b1c9ea0ffb3d9b6fc4ac7fe22c1ef9cb0d2399840a61347a30cbe51b04fb1c44c1c46677fa43b52fe4e56ae1756fa6e0a2331dfdc5182abc2b6f7c8139622', TRUE, NULL),
+('Produção', 'producao@empresa.com', 'Produção', 'scrypt:3e15643b6efea99e9c5e8337224ce6da:43e47af515c456c9d3b79e35b4fdc214145daafddf9db3433785dad3ac8574ee1711a04a1f71e882413e0d2a4e95d52bfbf0a0f22cd1ecfc4f717f8737821134', TRUE, NULL),
+('Software', 'software@empresa.com', 'Software', 'scrypt:e0fbf81ea30fb0310350d12fc6e0858b:7dc391979d9f6500ee85685b7ba3229a1928bdbb6bd4cb03ff158a2949b695755918dd4c58a8e132809010cb44a660bd50c31e6b0f2ab8d40c2c7d5ad7296805', TRUE, NULL),
+('Implantação', 'implantacao@empresa.com', 'Implantação', 'scrypt:f79381f899e0a9b58754f1b02fd5b8aa:83f75865934992466e1b8292036a9b77d26823541a59a686ea54d6d32d8a89bc891af6059d32989c4f315befc8981ac0ea57ba7778da739690b1520aaa959366', TRUE, NULL),
+('Monitoramento', 'monitoramento@empresa.com', 'Monitoramento', 'scrypt:10e30fc14d0eab11e4582007171557a0:15d1449e09830e09fb99910527f8250ce63ef1f3d9a1ad2f4202c010249610a9de8ef7ecb377846da9a0826e3e866a954b0d855962505044d3e699b9827550a8', TRUE, NULL);
 
 -- Times: apenas produção, software, implantação e monitoramento são alocados em times.
 -- Usuários de comercial e suporte não pertencem a times.
 INSERT INTO time (nome_time, email_time, departamento, responsavel_id) VALUES
-('Time Software', NULL, 'software', (SELECT id_usuario FROM usuarios WHERE email = 'software@empresa.com')),
-('Time Produção', NULL, 'producao', (SELECT id_usuario FROM usuarios WHERE email = 'producao@empresa.com')),
-('Time Implantação', NULL, 'implantacao', (SELECT id_usuario FROM usuarios WHERE email = 'implantacao@empresa.com')),
-('Time Monitoramento', NULL, 'monitoramento', (SELECT id_usuario FROM usuarios WHERE email = 'monitoramento@empresa.com'));
+('Time Software', NULL, 'Software', (SELECT id_usuario FROM usuarios WHERE email = 'software@empresa.com')),
+('Time Produção', NULL, 'Produção', (SELECT id_usuario FROM usuarios WHERE email = 'producao@empresa.com')),
+('Time Implantação', NULL, 'Implantação', (SELECT id_usuario FROM usuarios WHERE email = 'implantacao@empresa.com')),
+('Time Monitoramento', NULL, 'Monitoramento', (SELECT id_usuario FROM usuarios WHERE email = 'monitoramento@empresa.com'));
 
 UPDATE usuarios SET time_id = 1 WHERE id_usuario = 6;
 UPDATE usuarios SET time_id = 2 WHERE id_usuario = 5;

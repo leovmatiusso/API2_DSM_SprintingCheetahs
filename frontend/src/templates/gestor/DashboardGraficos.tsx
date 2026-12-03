@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import type { ManutencaoResumo, OrdemServicoResumo, StatusProjeto } from "@/api";
 import { PRIORIDADE_CLASSE, PRIORIDADE_LABEL } from "@/templates/compartilhadas/osEstilos";
 
@@ -31,10 +32,10 @@ export function Painel({
 
 // Cores acompanham as variáveis do tema claro e escuro.
 const DEPARTAMENTOS = [
-  { chave: "producao", rotulo: "Produção", cor: "var(--primary-400)" },
-  { chave: "software", rotulo: "Software", cor: "var(--success-500)" },
-  { chave: "implantacao", rotulo: "Implantação", cor: "var(--color-orange-300)" },
-  { chave: "monitoramento", rotulo: "Monitoramento", cor: "var(--rosa-300)" },
+  { chave: CARGOS.PRODUCAO, rotulo: CARGOS.PRODUCAO, cor: "var(--primary-400)" },
+  { chave: CARGOS.SOFTWARE, rotulo: CARGOS.SOFTWARE, cor: "var(--success-500)" },
+  { chave: CARGOS.IMPLANTACAO, rotulo: CARGOS.IMPLANTACAO, cor: "var(--color-orange-300)" },
+  { chave: CARGOS.MONITORAMENTO, rotulo: CARGOS.MONITORAMENTO, cor: "var(--rosa-300)" },
 ] as const;
 
 export function DistribuicaoDepartamentos({
@@ -49,13 +50,7 @@ export function DistribuicaoDepartamentos({
   // Conta as ordens reais, agrupadas pelo departamento responsável.
   const conhecidos = DEPARTAMENTOS.map((departamento) => ({
     ...departamento,
-    total: ordens.filter((os) =>
-      os.departamento
-        ?.normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .includes(departamento.chave),
-    ).length,
+    total: ordens.filter((os) => os.departamento === departamento.chave).length,
   }));
   const totalConhecido = conhecidos.reduce((soma, item) => soma + item.total, 0);
   const outros = Math.max(0, ordens.length - totalConhecido);

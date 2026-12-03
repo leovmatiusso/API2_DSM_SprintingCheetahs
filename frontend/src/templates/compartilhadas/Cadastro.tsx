@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { FormEvent, useEffect, useState } from "react";
 import { UserRound } from "lucide-react";
 
@@ -20,36 +21,36 @@ const roles: {
   label: string;
 }[] = [
   {
-    value: "superusuario",
-    label: "Superusuário",
+    value: CARGOS.SUPER_USUARIO,
+    label: CARGOS.SUPER_USUARIO,
   },
   {
-    value: "gestor",
-    label: "Gestor",
+    value: CARGOS.GESTOR,
+    label: CARGOS.GESTOR,
   },
   {
-    value: "comercial",
-    label: "Comercial",
+    value: CARGOS.COMERCIAL,
+    label: CARGOS.COMERCIAL,
   },
   {
-    value: "suporte",
-    label: "Suporte",
+    value: CARGOS.SUPORTE,
+    label: CARGOS.SUPORTE,
   },
   {
-    value: "producao",
-    label: "Produção",
+    value: CARGOS.PRODUCAO,
+    label: CARGOS.PRODUCAO,
   },
   {
-    value: "software",
-    label: "Software",
+    value: CARGOS.SOFTWARE,
+    label: CARGOS.SOFTWARE,
   },
   {
-    value: "implantacao",
-    label: "Implantação",
+    value: CARGOS.IMPLANTACAO,
+    label: CARGOS.IMPLANTACAO,
   },
   {
-    value: "monitoramento",
-    label: "Monitoramento",
+    value: CARGOS.MONITORAMENTO,
+    label: CARGOS.MONITORAMENTO,
   },
 ];
 
@@ -78,7 +79,7 @@ export default function Cadastro({
     name: "",
     email: "",
     password: "",
-    role: "comercial" as Role,
+    role: CARGOS.COMERCIAL as Role,
     time_id: "",
   });
 
@@ -111,7 +112,7 @@ export default function Cadastro({
   }
 
   // Comercial e suporte não pertencem a times
-  const semTime = form.role === "comercial" || form.role === "suporte";
+  const semTime = form.role === CARGOS.COMERCIAL || form.role === CARGOS.SUPORTE;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -140,7 +141,7 @@ export default function Cadastro({
         name: "",
         email: "",
         password: "",
-        role: "comercial",
+        role: CARGOS.COMERCIAL,
         time_id: "",
       });
       await onCadastrado?.();

@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -19,7 +20,7 @@ export default function Dashboard() {
   const [erro, setErro] = useState<string | null>(null);
 
   const user = getCurrentUser();
-  const perfilComum = user?.role !== "comercial" && user?.role !== "suporte";
+  const perfilComum = user?.role !== CARGOS.COMERCIAL && user?.role !== CARGOS.SUPORTE;
 
   useEffect(() => {
     let ativo = true;
@@ -40,7 +41,7 @@ export default function Dashboard() {
         {erro && <p className="text-danger mb-4 text-sm" role="alert">{erro}</p>}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-10">
-          {user.role !== "suporte" && <Card className={`${perfilComum ? "lg:col-span-5 lg:col-start-1" : "lg:col-span-6"}`}>
+          {user.role !== CARGOS.SUPORTE && <Card className={`${perfilComum ? "lg:col-span-5 lg:col-start-1" : "lg:col-span-6"}`}>
             <div className="mb-6">
               <p className="text-text text-2xl">Projetos em andamento</p>
               <strong className="text-text mt-1 block text-4xl font-bold">{resumo?.projetos ?? "—"}</strong>
@@ -96,7 +97,7 @@ export default function Dashboard() {
             </div>
           </Card>}
 
-          {(user.role === "comercial" || perfilComum) && (
+          {(user.role === CARGOS.COMERCIAL || perfilComum) && (
             <Card className={`${perfilComum ? "lg:col-span-10 lg:col-start-1 lg:row-start-2" : "lg:col-span-4"}`}>
               <div className="mb-6"><p className="text-text text-2xl">OS por status</p></div>
               <div className="space-y-5">
@@ -124,15 +125,15 @@ export default function Dashboard() {
             </Card>
           )}
 
-          {user.role === "suporte" && (
+          {user.role === CARGOS.SUPORTE && (
             <Card className="lg:col-span-4">
               <div className="mb-6"><p className="text-text text-2xl font-bold">Minhas OS por equipe</p></div>
               <div className="space-y-5">
                 {[
-                  { nome: "Produção", color: "bg-blue-300", value: resumo?.ordens.porDepartamento.producao },
-                  { nome: "Software", color: "bg-green-300", value: resumo?.ordens.porDepartamento.software },
-                  { nome: "Monitoramento", color: "bg-orange-300", value: resumo?.ordens.porDepartamento.monitoramento },
-                  { nome: "Implantação", color: "bg-pink-300", value: resumo?.ordens.porDepartamento.implantacao },
+                  { nome: CARGOS.PRODUCAO, color: "bg-blue-300", value: resumo?.ordens.porDepartamento.producao },
+                  { nome: CARGOS.SOFTWARE, color: "bg-green-300", value: resumo?.ordens.porDepartamento.software },
+                  { nome: CARGOS.MONITORAMENTO, color: "bg-orange-300", value: resumo?.ordens.porDepartamento.monitoramento },
+                  { nome: CARGOS.IMPLANTACAO, color: "bg-pink-300", value: resumo?.ordens.porDepartamento.implantacao },
                 ].map((time) => 
                 
                 <div key={time.nome}>
@@ -154,7 +155,7 @@ export default function Dashboard() {
             </Card>
           )}
 
-          {user.role !== "comercial" && <Card className={`${perfilComum ? "lg:col-span-5 lg:col-start-6 lg:row-start-1" : user.role === "suporte" ? "lg:col-span-6 lg:col-start-1 lg:row-start-1" : "lg:col-span-6"}`}>
+          {user.role !== CARGOS.COMERCIAL && <Card className={`${perfilComum ? "lg:col-span-5 lg:col-start-6 lg:row-start-1" : user.role === CARGOS.SUPORTE ? "lg:col-span-6 lg:col-start-1 lg:row-start-1" : "lg:col-span-6"}`}>
             <div className="mb-6">
               <p className="text-text text-2xl">Manutenções em andamento</p>
               <strong className="text-text mt-1 block text-4xl font-bold">{resumo?.manutencoes.total ?? "—"}</strong>

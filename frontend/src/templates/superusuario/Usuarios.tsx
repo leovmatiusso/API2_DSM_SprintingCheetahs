@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { FormEvent, useEffect, useState } from "react";
 import {
   ClipboardList,
@@ -35,19 +36,19 @@ const roles: {
   value: Role;
   label: string;
 }[] = [
-  { value: "superusuario", label: "Superusuário" },
-  { value: "gestor", label: "Gestor" },
-  { value: "comercial", label: "Comercial" },
-  { value: "suporte", label: "Suporte" },
-  { value: "producao", label: "Produção" },
-  { value: "software", label: "Software" },
-  { value: "implantacao", label: "Implantação" },
-  { value: "monitoramento", label: "Monitoramento" },
+  { value: CARGOS.SUPER_USUARIO, label: CARGOS.SUPER_USUARIO },
+  { value: CARGOS.GESTOR, label: CARGOS.GESTOR },
+  { value: CARGOS.COMERCIAL, label: CARGOS.COMERCIAL },
+  { value: CARGOS.SUPORTE, label: CARGOS.SUPORTE },
+  { value: CARGOS.PRODUCAO, label: CARGOS.PRODUCAO },
+  { value: CARGOS.SOFTWARE, label: CARGOS.SOFTWARE },
+  { value: CARGOS.IMPLANTACAO, label: CARGOS.IMPLANTACAO },
+  { value: CARGOS.MONITORAMENTO, label: CARGOS.MONITORAMENTO },
 ];
 
 export default function Usuarios() {
   const currentUser = getCurrentUser();
-  const isSuperusuario = currentUser?.role === "superusuario";
+  const isSuperusuario = currentUser?.role === CARGOS.SUPER_USUARIO;
 
   const [users, setUsers] = useState<User[]>([]);
   const [error, setError] = useState("");
@@ -67,7 +68,7 @@ export default function Usuarios() {
     name: "",
     email: "",
     password: "",
-    role: "comercial" as Role,
+    role: CARGOS.COMERCIAL as Role,
   });
 
   async function load() {
@@ -94,7 +95,7 @@ export default function Usuarios() {
       name: "",
       email: "",
       password: "",
-      role: "comercial",
+      role: CARGOS.COMERCIAL,
     });
   }
 
@@ -355,7 +356,7 @@ export default function Usuarios() {
                               text="Editar"
                               icon={SquarePen}
                             />
-                            {user.role !== "superusuario" && (
+                            {user.role !== CARGOS.SUPER_USUARIO && (
                               <>
                                 <EditButton
                                   type="button"

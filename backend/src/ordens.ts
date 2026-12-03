@@ -1,3 +1,4 @@
+import { CARGOS } from "./cargos.js";
 import { Router } from "express";
 import type { RequestHandler } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
@@ -22,18 +23,18 @@ import {
 } from "./notificacoes.js";
 
 const PERFIS_COM_ACESSO: Role[] = [
-  "gestor",
-  "comercial",
-  "suporte",
-  "producao",
-  "software",
-  "implantacao",
-  "monitoramento",
+  CARGOS.GESTOR,
+  CARGOS.COMERCIAL,
+  CARGOS.SUPORTE,
+  CARGOS.PRODUCAO,
+  CARGOS.SOFTWARE,
+  CARGOS.IMPLANTACAO,
+  CARGOS.MONITORAMENTO,
 ];
 
 // O superusuário consulta, cria e edita O.S. em qualquer projeto/manutenção
 // e pode enviá-las de Review para verificação.
-const PERFIS_COM_SUPER: Role[] = [...PERFIS_COM_ACESSO, "superusuario"];
+const PERFIS_COM_SUPER: Role[] = [...PERFIS_COM_ACESSO, CARGOS.SUPER_USUARIO];
 
 const PRIORIDADES = ["baixa", "media", "alta", "critica"] as const;
 const STATUS_OS = ["aberta", "em andamento", "concluida", "teste", "bloqueado", "review", "verificacao"] as const;
@@ -215,8 +216,8 @@ async function podeCriarNaOrigem(
   const coluna = tipo === "projeto" ? "projeto_id" : "manutencao_id";
   const donos: Role[] =
     tipo === "projeto"
-      ? ["gestor", "comercial", "superusuario"]
-      : ["gestor", "suporte", "superusuario"];
+      ? [CARGOS.GESTOR, CARGOS.COMERCIAL, CARGOS.SUPER_USUARIO]
+      : [CARGOS.GESTOR, CARGOS.SUPORTE, CARGOS.SUPER_USUARIO];
 
   if (donos.includes(user.role)) {
     const [rows] = await pool.execute<RowDataPacket[]>(
@@ -356,7 +357,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
 
   router.post(
     "/:osId/relatorios",
-    requireRole("monitoramento"),
+    requireRole(CARGOS.MONITORAMENTO),
     requireAccessibleOS,
     parsePdfUpload,
     async (req, res) => {
@@ -911,7 +912,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
       os_status?: string;
     };
     const statusNovo = typeof os_status === "string" ? os_status.trim().toLowerCase() : os_status;
-    const administrador = user.role === "superusuario";
+    const administrador = user.role === CARGOS.SUPER_USUARIO;
 
     if (!/^\d+$/.test(osId)) {
       return res.status(404).json({ message: "Ordem de serviço não encontrada." });
@@ -976,9 +977,12 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         return res.status(404).json({ message: "Ordem de serviço não encontrada." });
       }
 
-      const podeAlterarTimeResponsavel = ["comercial", "suporte", "gestor", "superusuario"].includes(
-        user.role,
-      );
+      const podeAlterarTimeResponsavel = [
+        CARGOS.COMERCIAL,
+        CARGOS.SUPORTE,
+        CARGOS.GESTOR,
+        CARGOS.SUPER_USUARIO,
+      ].some((role) => role === user.role);
       if (
         !podeAlterarTimeResponsavel &&
         String(id_time_responsavel) !== String(os.id_time_responsavel)
@@ -1112,7 +1116,8 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
             const usuariosMonitoramento =
               statusNovo === "verificacao"
                 ? (await connection.execute<RowDataPacket[]>(
-                    "SELECT id_usuario FROM usuarios WHERE cargo = 'monitoramento' AND ativo = TRUE",
+                    "SELECT id_usuario FROM usuarios WHERE cargo = ? AND ativo = TRUE",
+                    [CARGOS.MONITORAMENTO],
                   ))[0].map((row) => Number(row.id_usuario))
                 : [];
             let mensagem = buildStatusNotificationMessage(os.os_status as string, statusNovo);
@@ -1274,7 +1279,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         statusAtual === "review" && statusNovo !== "verificacao"
           ? Boolean(await buscarAprovacaoPendente(osId))
           : false;
-      const suporteGerenciandoManutencao = user.role === "suporte" && os.manutencao_id !== null;
+      const suporteGerenciandoManutencao = user.role === CARGOS.SUPORTE && os.manutencao_id !== null;
       const fluxoStatusOSSuporte =
         suporteGerenciandoManutencao &&
         statusAtual !== "concluida" &&
@@ -1289,7 +1294,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
             statusNovo as StatusOS,
             responsavelDoTime,
             isTimeMonitoramento(os.departamento as string | null),
-            user.role === "superusuario",
+            user.role === CARGOS.SUPER_USUARIO,
             aprovadaNaVerificacao,
           );
       if (erroTransicao) {
@@ -1355,7 +1360,8 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
             user.name,
           );
           const [monitoramento] = await connection.execute<RowDataPacket[]>(
-            "SELECT id_usuario FROM usuarios WHERE cargo = 'monitoramento' AND ativo = TRUE",
+            "SELECT id_usuario FROM usuarios WHERE cargo = ? AND ativo = TRUE",
+            [CARGOS.MONITORAMENTO],
           );
           usuariosMonitoramento = monitoramento.map((row) => Number(row.id_usuario));
         }
@@ -1418,7 +1424,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
   // reprovada: bloqueia e devolve ao time responsável.
   // A O.S. nunca muda de time: o time responsável continua sendo o que a executou.
   // ---------------------------------------------------
-  router.post("/:osId/verificacao", requireRole("monitoramento"), async (req, res) => {
+  router.post("/:osId/verificacao", requireRole(CARGOS.MONITORAMENTO), async (req, res) => {
     const user = res.locals.user as User;
     const osId = String(req.params.osId);
     const { resultado, justificativa } = (req.body ?? {}) as {

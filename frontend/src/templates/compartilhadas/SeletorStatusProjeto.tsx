@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
@@ -25,8 +26,8 @@ export default function SeletorStatusProjeto({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const perfil = getCurrentUser()?.role;
-  const ehAdministrador = perfil === "superusuario";
-  const podeConcluir = ehAdministrador || PERFIS_CONCLUEM_PROJETO.includes(perfil ?? "");
+  const ehAdministrador = perfil === CARGOS.SUPER_USUARIO;
+  const podeConcluir = ehAdministrador || (perfil !== undefined && PERFIS_CONCLUEM_PROJETO.includes(perfil));
   const todosOsStatus = Object.keys(STATUS_PROJETO_LABEL) as StatusProjeto[];
   const opcoes = ehAdministrador
     ? todosOsStatus

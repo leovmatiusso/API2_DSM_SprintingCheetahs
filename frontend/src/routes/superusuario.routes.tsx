@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { Route } from "react-router-dom";
 
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -11,7 +12,7 @@ import HistoricoAtividade from "@/templates/compartilhadas/HistoricoAtividade";
 
 export const superusuarioRoutes = (
   <>
-    <Route element={<ProtectedRoute allowedRoles={["superusuario", "gestor"]} />}>
+    <Route element={<ProtectedRoute allowedRoles={[CARGOS.SUPER_USUARIO, CARGOS.GESTOR]} />}>
       <Route path="/dashboard/superusuario" element={<Dashboard />} />
       <Route path="/historico-atividade" element={<HistoricoAtividade />} />
 
@@ -20,7 +21,7 @@ export const superusuarioRoutes = (
       <Route path="/times" element={<Times />} />
     </Route>
 
-    <Route element={<ProtectedRoute allowedRoles={["superusuario"]} />}>
+    <Route element={<ProtectedRoute allowedRoles={[CARGOS.SUPER_USUARIO]} />}>
       <Route
         path="/auditoria"
         element={

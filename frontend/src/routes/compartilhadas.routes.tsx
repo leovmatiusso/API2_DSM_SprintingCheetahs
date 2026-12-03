@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { Route } from "react-router-dom";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
@@ -27,18 +28,18 @@ export const compartilhadasRoutes = (
 
     {/* Projetos: todos, exceto suporte.
         O filtro por time (via O.S.) é feito no backend. */}
-    <Route element={<ProtectedRoute excludedRoles={["suporte"]} />}>
+    <Route element={<ProtectedRoute excludedRoles={[CARGOS.SUPORTE]} />}>
       <Route path="/projetos-totais" element={<Projetos />} />
       <Route path="/projetos-totais/:projetoId" element={<ProjetoDetalhe />} />
     </Route>
 
     {/* Manutenções: todos, exceto comercial. */}
-    <Route element={<ProtectedRoute excludedRoles={["comercial"]} />}>
+    <Route element={<ProtectedRoute excludedRoles={[CARGOS.COMERCIAL]} />}>
       <Route path="/manutencoes-totais" element={<Manutencoes />} />
       <Route path="/manutencoes-totais/:manutencaoId" element={<ManutencaoDetalhe />} />
     </Route>
 
-    <Route element={<ProtectedRoute allowedRoles={["comercial", "suporte"]} />}>
+    <Route element={<ProtectedRoute allowedRoles={[CARGOS.COMERCIAL, CARGOS.SUPORTE]} />}>
       <Route path="/manutencao/exemplo" element={<PedidoEspecifico />} />
     </Route>
 
@@ -46,12 +47,12 @@ export const compartilhadasRoutes = (
       element={
         <ProtectedRoute
           allowedRoles={[
-            "comercial",
-            "suporte",
-            "producao",
-            "software",
-            "implantacao",
-            "monitoramento",
+            CARGOS.COMERCIAL,
+            CARGOS.SUPORTE,
+            CARGOS.PRODUCAO,
+            CARGOS.SOFTWARE,
+            CARGOS.IMPLANTACAO,
+            CARGOS.MONITORAMENTO,
           ]}
         />
       }

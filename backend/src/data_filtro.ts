@@ -1,3 +1,4 @@
+import { CARGOS } from "./cargos.js";
 import { Router } from "express";
 import type { RequestHandler } from "express";
 import type { RowDataPacket } from "mysql2";
@@ -16,7 +17,7 @@ function dataValida(data: string): boolean {
 export function createDataFiltroRouter(requireRole: RequireRole): Router {
   const router = Router();
 
-  router.get("/", requireRole("superusuario", "gestor"), async (req, res) => {
+  router.get("/", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (req, res) => {
     const data = typeof req.query.data === "string" ? req.query.data : "";
     if (!dataValida(data)) {
       return res.status(400).json({ message: "Informe uma data válida no formato AAAA-MM-DD." });

@@ -8,35 +8,15 @@ import { createTime, getUsers } from "@/api";
 
 import { getCurrentUser } from "@/auth";
 
-import type { Role, User } from "@/types";
+import type { User } from "@/types";
+import { CARGOS, DEPARTAMENTOS, type Departamento } from "@/cargos";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 
 const equipes: {
-  value: Role;
+  value: Departamento;
   label: string;
-}[] = [
-  {
-    value: "gestor",
-    label: "Gestor",
-  },
-  {
-    value: "producao",
-    label: "Produção",
-  },
-  {
-    value: "software",
-    label: "Software",
-  },
-  {
-    value: "implantacao",
-    label: "Implantação",
-  },
-  {
-    value: "monitoramento",
-    label: "Monitoramento",
-  },
-];
+}[] = DEPARTAMENTOS.map((departamento) => ({ value: departamento, label: departamento }));
 
 interface CadastroTimesProps {
   onVoltar: () => void;
@@ -55,7 +35,7 @@ export default function CadastroTimes({
 
   const [nomeTime, setNomeTime] = useState("");
 
-  const [departamento, setDepartamento] = useState("");
+  const [departamento, setDepartamento] = useState<Departamento | "">("");
 
   const [responsavelId, setResponsavelId] = useState("");
 
@@ -111,7 +91,7 @@ export default function CadastroTimes({
 
   // Comercial e suporte não pertencem a times
   const usuariosElegiveis = users.filter(
-    (user) => user.role !== "comercial" && user.role !== "suporte",
+    (user) => user.role !== CARGOS.COMERCIAL && user.role !== CARGOS.SUPORTE,
   );
 
   function getUser(id: string) {
@@ -190,7 +170,7 @@ export default function CadastroTimes({
 
           <Select
             value={departamento}
-            onChange={(e) => setDepartamento(e.target.value)}
+            onChange={(e) => setDepartamento(DEPARTAMENTOS.find((value) => value === e.target.value) ?? "")}
             required
             label="Departamento relacionado"
           >

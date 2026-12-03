@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import dotenv from "dotenv";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
+import { CARGOS, DEPARTAMENTOS } from "./cargos.js";
 import { pool, runWithAuditActor } from "./db.js";
 import type { Role, User } from "./users.js";
 import type { Time } from "./times.js";
@@ -69,14 +70,14 @@ app.use("/api", (_req, res, next) => {
 const sessions = new Map<string, string>();
 app.use(express.json({ limit: "25mb" }));
 const validRoles: Role[] = [
-  "superusuario",
-  "gestor",
-  "comercial",
-  "suporte",
-  "producao",
-  "software",
-  "implantacao",
-  "monitoramento",
+  CARGOS.SUPER_USUARIO,
+  CARGOS.GESTOR,
+  CARGOS.COMERCIAL,
+  CARGOS.SUPORTE,
+  CARGOS.PRODUCAO,
+  CARGOS.SOFTWARE,
+  CARGOS.IMPLANTACAO,
+  CARGOS.MONITORAMENTO,
 ];
 
 // =====================================================
@@ -97,7 +98,7 @@ type TimeRow = RowDataPacket & {
   id_time: number;
   nome_time: string;
   email_time: string | null;
-  departamento: string;
+  departamento: (typeof DEPARTAMENTOS)[number];
   responsavel_id: number | null;
 };
 
@@ -262,7 +263,7 @@ function requireRole(...roles: Role[]) {
         return res.status(401).json({ message: "Sessão inválida ou expirada." });
       }
 
-      if (user.role !== "superusuario" && !roles.includes(user.role)) {
+      if (user.role !== CARGOS.SUPER_USUARIO && !roles.includes(user.role)) {
         return res.status(403).json({ message: "Você não possui permissão para esta operação." });
       }
 
@@ -390,7 +391,7 @@ app.put("/api/change-password", requireAuth, async (req, res) => {
 // USUÁRIOS
 // =====================================================
 
-app.get("/api/users", requireRole("superusuario", "gestor"), async (_req, res) => {
+app.get("/api/users", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (_req, res) => {
   try {
     const [rows] = await pool.execute<UserRow[]>(
       `SELECT id_usuario, nome, email, cargo, senha_hash, ativo, time_id
@@ -405,7 +406,7 @@ app.get("/api/users", requireRole("superusuario", "gestor"), async (_req, res) =
   }
 });
 
-app.post("/api/users", requireRole("superusuario", "gestor"), async (req, res) => {
+app.post("/api/users", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (req, res) => {
   const { name, email, password, role, time_id } = req.body as {
     name?: string;
     email?: string;
@@ -469,7 +470,7 @@ app.post("/api/users", requireRole("superusuario", "gestor"), async (req, res) =
   }
 });
 
-app.put("/api/users/:id", requireRole("superusuario"), async (req, res) => {
+app.put("/api/users/:id", requireRole(CARGOS.SUPER_USUARIO), async (req, res) => {
   const id = String(req.params.id);
   const { name, email, password, role, active, time_id } = req.body as Partial<{
     name: string;
@@ -578,7 +579,7 @@ app.put("/api/users/:id", requireRole("superusuario"), async (req, res) => {
   }
 });
 
-app.delete("/api/users/:id", requireRole("superusuario"), async (req, res) => {
+app.delete("/api/users/:id", requireRole(CARGOS.SUPER_USUARIO), async (req, res) => {
   const currentUser = res.locals.user as User;
   const userId = String(req.params.id);
   if (currentUser.id === userId) {
@@ -635,7 +636,7 @@ app.get("/api/times", requireAuth, async (_req, res) => {
 
 // Comercial e suporte não pertencem a times: enxergam projetos/manutenções
 // diretamente. Só produção, software, implantação e monitoramento são alocados em times.
-const PERFIS_SEM_TIME: Role[] = ["comercial", "suporte"];
+const PERFIS_SEM_TIME: Role[] = [CARGOS.COMERCIAL, CARGOS.SUPORTE];
 
 async function validateTimePayload(
   nome_time: string | undefined,
@@ -646,6 +647,9 @@ async function validateTimePayload(
 ) {
   if (!nome_time?.trim() || !departamento?.trim()) {
     return "Nome do time e equipe relacionada são obrigatórios.";
+  }
+  if (!DEPARTAMENTOS.some((value) => value === departamento.trim())) {
+    return "Departamento inválido.";
   }
 
   const ids = [...new Set(Array.isArray(usuarios_ids) ? usuarios_ids.map(String) : [])];
@@ -677,7 +681,7 @@ async function validateTimePayload(
   return null;
 }
 
-app.post("/api/times", requireRole("superusuario", "gestor"), async (req, res) => {
+app.post("/api/times", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (req, res) => {
   const { nome_time, departamento, responsavel_id, usuarios_ids } = req.body as {
     nome_time?: string;
     departamento?: string;
@@ -724,7 +728,7 @@ app.post("/api/times", requireRole("superusuario", "gestor"), async (req, res) =
   }
 });
 
-app.put("/api/times/:id", requireRole("superusuario", "gestor"), async (req, res) => {
+app.put("/api/times/:id", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (req, res) => {
   const timeId = String(req.params.id);
   const { nome_time, departamento, responsavel_id, usuarios_ids } = req.body as {
     nome_time?: string;
@@ -777,7 +781,7 @@ app.put("/api/times/:id", requireRole("superusuario", "gestor"), async (req, res
   }
 });
 
-app.delete("/api/times/:id", requireRole("superusuario", "gestor"), async (req, res) => {
+app.delete("/api/times/:id", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (req, res) => {
   const timeId = String(req.params.id);
   const connection = await pool.getConnection();
   try {
@@ -812,7 +816,7 @@ app.use("/api/projetos", createProjetosRouter(requireRole));
 // CONCLUIR ORDEM DE SERVIÇO
 // =====================================================
 
-app.patch("/api/os/:id/concluir", requireRole("gestor", "comercial", "suporte", "producao", "software", "implantacao", "monitoramento"), async (req, res) => {
+app.patch("/api/os/:id/concluir", requireRole(CARGOS.GESTOR, CARGOS.COMERCIAL, CARGOS.SUPORTE, CARGOS.PRODUCAO, CARGOS.SOFTWARE, CARGOS.IMPLANTACAO, CARGOS.MONITORAMENTO), async (req, res) => {
   const user = res.locals.user as User;
   const id = Number(req.params.id);
 
