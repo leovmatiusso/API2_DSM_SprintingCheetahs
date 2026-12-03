@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Activity, CalendarDays, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/Card";
@@ -62,6 +62,7 @@ function formatarData(dataHistorico: string) {
 export default function HistoricoAtividade() {
   const navigate = useNavigate();
   const [data, setData] = useState("");
+  const inputDataRef = useRef<HTMLInputElement>(null);
   const [registros, setRegistros] = useState<RegistroHistorico[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -72,6 +73,17 @@ export default function HistoricoAtividade() {
     paginaAtual * ITENS_POR_PAGINA,
     (paginaAtual + 1) * ITENS_POR_PAGINA,
   );
+
+  function abrirCalendario() {
+    const input = inputDataRef.current;
+    if (!input) return;
+
+    try {
+      Promise.resolve(input.showPicker()).catch(() => input.focus());
+    } catch {
+      input.focus();
+    }
+  }
 
   useEffect(() => {
     let ativo = true;
@@ -124,7 +136,7 @@ export default function HistoricoAtividade() {
               <CalendarDays
                 size={18}
                 aria-hidden="true"
-                className="text-primary pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+                className="text-primary pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2"
               />
 
               <input
@@ -132,7 +144,7 @@ export default function HistoricoAtividade() {
                 type="date"
                 value={data}
                 onChange={(event) => setData(event.target.value)}
-                className="border-primary/30 bg-primary-muted text-text focus:border-primary focus:ring-primary/20 w-full rounded-lg border py-2 pr-3 pl-10 text-sm outline-none focus:ring-2"
+                className="border-primary/30 bg-primary-muted text-text focus:border-primary focus:ring-primary/20 relative w-full rounded-lg border py-2 pr-3 pl-10 text-sm outline-none focus:ring-2 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:top-0 [&::-webkit-calendar-picker-indicator]:left-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0"
               />
             </div>
           </div>
