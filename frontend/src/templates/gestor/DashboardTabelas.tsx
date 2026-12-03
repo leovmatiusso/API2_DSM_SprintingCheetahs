@@ -52,9 +52,11 @@ function destinoRegistro(
 export function OrdensAtrasadas({
   ordens,
   onAbrir,
+  titulo = "OS atrasadas",
 }: {
   ordens: OrdemServicoResumo[];
   onAbrir: (id: string) => void;
+  titulo?: string;
 }) {
   // Uma ordem concluída deixa de ser considerada atrasada.
   const hoje = new Date();
@@ -65,7 +67,7 @@ export function OrdensAtrasadas({
 
   return (
     <Painel
-      titulo="OS atrasadas"
+      titulo={titulo}
       subtitulo="Total de OS que passaram do prazo de entrega"
       contentClassName="px-2 py-2"
     >
