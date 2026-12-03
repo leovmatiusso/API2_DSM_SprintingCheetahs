@@ -3,7 +3,8 @@ import { ClipboardList, MoreHorizontal, Plus, UsersRound, SquarePen, Trash } fro
 
 import { deleteTime, getTimes, getUsers, updateTime } from "@/api";
 import { getCurrentUser } from "@/auth";
-import type { Role, Time, User } from "@/types";
+import type { Time, User } from "@/types";
+import { CARGOS, DEPARTAMENTOS, type Departamento } from "@/cargos";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -23,21 +24,9 @@ import Pagination from "@/components/ui/Pagination";
 const ITENS_POR_PAGINA = 10;
 
 const equipes: {
-  value: Role;
+  value: Departamento;
   label: string;
-}[] = [
-  { value: "gestor", label: "Gestor" },
-  { value: "comercial", label: "Comercial" },
-  { value: "suporte", label: "Suporte" },
-  { value: "producao", label: "Produção" },
-  { value: "software", label: "Software" },
-  { value: "implantacao", label: "Implantação" },
-  { value: "monitoramento", label: "Monitoramento" },
-];
-
-const equipesDeTime = equipes.filter(
-  (equipe) => equipe.value !== "comercial" && equipe.value !== "suporte",
-);
+}[] = DEPARTAMENTOS.map((departamento) => ({ value: departamento, label: departamento }));
 
 const NUM_PESSOAS_VINCULADAS = 4;
 
@@ -48,8 +37,8 @@ function getEquipeLabel(value: string) {
 export default function Times() {
   const currentUser = getCurrentUser();
 
-  const isAllowed = currentUser?.role === "superusuario" || currentUser?.role === "gestor";
-  const isSuperusuario = currentUser?.role === "superusuario";
+  const isAllowed = currentUser?.role === CARGOS.SUPER_USUARIO || currentUser?.role === CARGOS.GESTOR;
+  const isSuperusuario = currentUser?.role === CARGOS.SUPER_USUARIO;
 
   const [times, setTimes] = useState<Time[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -65,7 +54,7 @@ export default function Times() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   const [nomeTime, setNomeTime] = useState("");
-  const [departamento, setDepartamento] = useState("");
+  const [departamento, setDepartamento] = useState<Departamento | "">("");
   const [responsavelId, setResponsavelId] = useState("");
   const [pessoasVinculadas, setPessoasVinculadas] = useState<string[]>([]);
   const [mostrarTime, setMostrarTime] = useState(false);
@@ -163,6 +152,11 @@ export default function Times() {
     setError("");
     setMessage("");
 
+    if (!departamento) {
+      setError("Selecione a equipe relacionada.");
+      return;
+    }
+
     try {
       await updateTime(editing.id, {
         nome_time: nomeTime.trim(),
@@ -197,7 +191,7 @@ export default function Times() {
 
   // Comercial e suporte não pertencem a times
   const usuariosElegiveis = users.filter(
-    (user) => user.role !== "comercial" && user.role !== "suporte",
+    (user) => user.role !== CARGOS.COMERCIAL && user.role !== CARGOS.SUPORTE,
   );
 
   if (mostrarTime) {
@@ -227,11 +221,11 @@ export default function Times() {
           <Select
             label="Equipe relacionada"
             value={departamento}
-            onChange={(e) => setDepartamento(e.target.value)}
+            onChange={(e) => setDepartamento(DEPARTAMENTOS.find((value) => value === e.target.value) ?? "")}
             required
           >
             <option value="">Selecione uma equipe</option>
-            {equipesDeTime.map((equipe) => (
+            {equipes.map((equipe) => (
               <option key={equipe.value} value={equipe.value}>
                 {equipe.label}
               </option>
@@ -326,7 +320,7 @@ export default function Times() {
             searchLabel="Buscar times"
             filter={departmentFilter}
             onFilterChange={(value) => { setPagina(0); setDepartmentFilter(value); }}
-            filterOptions={equipesDeTime}
+            filterOptions={equipes}
             filterPlaceholder="Selecione uma equipe"
           />
 

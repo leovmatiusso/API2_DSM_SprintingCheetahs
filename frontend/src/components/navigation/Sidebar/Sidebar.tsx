@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -56,18 +57,18 @@ export default function Sidebar({ onCollapsedChange }: SidebarProps) {
   const visibleItems = menuItems
     .filter(
       (item) =>
-        (!item.roles || (user && (item.roles.includes(user.role) || user.role === "superusuario"))) &&
+        (!item.roles || (user && (item.roles.includes(user.role) || user.role === CARGOS.SUPER_USUARIO))) &&
         (!item.excludedRoles || !user || !item.excludedRoles.includes(user.role)),
     )
     .map((item) => {
-      if (item.label === "Dashboard" && user?.role === "gestor") {
+      if (item.label === "Dashboard" && user?.role === CARGOS.GESTOR) {
         return {
           ...item,
           path: "/dashboard/gestor",
         };
       }
 
-      if (item.label === "Dashboard" && user?.role === "superusuario") {
+      if (item.label === "Dashboard" && user?.role === CARGOS.SUPER_USUARIO) {
         return { ...item, path: "/dashboard/superusuario" };
       }
 

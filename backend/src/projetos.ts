@@ -1,3 +1,4 @@
+import { CARGOS } from "./cargos.js";
 import { Router } from "express";
 import type { RequestHandler } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
@@ -10,23 +11,23 @@ import { isCriticalPriority, shouldNotifyCriticalPriority } from "./os_fluxo.js"
 import { createCriticalRelatedNotification, createEntityUpdateNotifications, type EntityUpdate } from "./notificacoes.js";
 import { construirDadosRelatorio, gerarEArmazenarRelatorio, gerarPdfRelatorio } from "./report_generation.js";
 
-const PERFIS_VEEM_TODOS: Role[] = ["gestor", "comercial", "superusuario"];
+const PERFIS_VEEM_TODOS: Role[] = [CARGOS.GESTOR, CARGOS.COMERCIAL, CARGOS.SUPER_USUARIO];
 const PERFIS_COM_ACESSO: Role[] = [
-  "gestor",
-  "comercial",
-  "producao",
-  "software",
-  "implantacao",
-  "monitoramento",
+  CARGOS.GESTOR,
+  CARGOS.COMERCIAL,
+  CARGOS.PRODUCAO,
+  CARGOS.SOFTWARE,
+  CARGOS.IMPLANTACAO,
+  CARGOS.MONITORAMENTO,
 ];
 
 // O superusuário consulta e edita todos os projetos (e cria O.S. dentro deles).
-const PERFIS_CONSULTA: Role[] = [...PERFIS_COM_ACESSO, "superusuario"];
+const PERFIS_CONSULTA: Role[] = [...PERFIS_COM_ACESSO, CARGOS.SUPER_USUARIO];
 
 const PRIORIDADES = ["baixa", "media", "alta", "critica"] as const;
 const STATUS_PROJETO = ["aberto", "em_andamento", "concluido", "cancelado"] as const;
 // O superusuário pode alterar qualquer status; comercial e gestor podem concluir projetos.
-const PERFIS_CONCLUEM_PROJETO: Role[] = ["comercial", "gestor"];
+const PERFIS_CONCLUEM_PROJETO: Role[] = [CARGOS.COMERCIAL, CARGOS.GESTOR];
 type Prioridade = (typeof PRIORIDADES)[number];
 type StatusProjeto = (typeof STATUS_PROJETO)[number];
 
@@ -111,7 +112,8 @@ export function createProjetosRouter(requireRole: RequireRole): Router {
 router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => {
     try {
       const [vendedores] = await pool.execute<(RowDataPacket & { id_usuario: number; nome: string })[]>(
-        "SELECT id_usuario, nome FROM usuarios WHERE cargo = 'comercial' AND ativo = TRUE ORDER BY nome",
+        "SELECT id_usuario, nome FROM usuarios WHERE cargo = ? AND ativo = TRUE ORDER BY nome",
+        [CARGOS.COMERCIAL],
       );
       return res.json({ vendedores });
     } catch (error) {
@@ -211,7 +213,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
 
       const statusAnterior = String(rows[0].status ?? "aberto");
 
-      const ehAdministrador = user.role === "superusuario";
+      const ehAdministrador = user.role === CARGOS.SUPER_USUARIO;
       const podeConcluirProjeto = ehAdministrador || PERFIS_CONCLUEM_PROJETO.includes(user.role);
 
       if (status === "concluido" && statusAnterior !== "concluido" && !podeConcluirProjeto) {
@@ -355,7 +357,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
     }
   });
 
-  router.post("/", requireRole("comercial"), async (req, res) => {
+  router.post("/", requireRole(CARGOS.COMERCIAL), async (req, res) => {
     const user = res.locals.user as User;
     const {
       nome,
@@ -419,9 +421,9 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
       const [vendedores] = await pool.execute<RowDataPacket[]>(
         `SELECT id_usuario, ativo
            FROM usuarios
-          WHERE cargo = 'comercial' AND (LOWER(nome) = LOWER(?) OR LOWER(email) = LOWER(?))
+          WHERE cargo = ? AND (LOWER(nome) = LOWER(?) OR LOWER(email) = LOWER(?))
           LIMIT 1`,
-        [vendedor_nome.trim(), vendedor_nome.trim()],
+        [CARGOS.COMERCIAL, vendedor_nome.trim(), vendedor_nome.trim()],
       );
       if (!vendedores.length || !Boolean(vendedores[0].ativo)) {
         return res.status(400).json({ message: "Vendedor não encontrado ou inativo." });
@@ -602,9 +604,9 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
         const [vendedores] = await pool.execute<RowDataPacket[]>(
           `SELECT id_usuario, ativo
              FROM usuarios
-            WHERE cargo = 'comercial' AND (LOWER(nome) = LOWER(?) OR LOWER(email) = LOWER(?))
+            WHERE cargo = ? AND (LOWER(nome) = LOWER(?) OR LOWER(email) = LOWER(?))
             LIMIT 1`,
-          [vendedor_nome.trim(), vendedor_nome.trim()],
+          [CARGOS.COMERCIAL, vendedor_nome.trim(), vendedor_nome.trim()],
         );
         if (!vendedores.length || !Boolean(vendedores[0].ativo)) {
           return res.status(400).json({ message: "Vendedor não encontrado ou inativo." });

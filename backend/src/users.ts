@@ -1,12 +1,6 @@
-export type Role =
-  | "superusuario"
-  | "gestor"
-  | "comercial"
-  | "suporte"
-  | "producao"
-  | "software"
-  | "implantacao"
-  | "monitoramento";
+import type { Role } from "./cargos.js";
+
+export type { Role } from "./cargos.js";
 
 export interface User {
   id: string;

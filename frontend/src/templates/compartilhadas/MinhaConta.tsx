@@ -8,17 +8,6 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 
-const roleLabels: Record<string, string> = {
-  superusuario: "superusuario",
-  gestor: "gestor",
-  comercial: "comercial",
-  suporte: "suporte",
-  producao: "producao",
-  software: "software",
-  implantacao: "implantacao",
-  monitoramento: "monitoramento",
-};
-
 interface MinhaContaProps {
   modal?: boolean;
   onClose?: () => void;
@@ -108,7 +97,7 @@ export default function MinhaConta({ modal = false, onClose }: MinhaContaProps) 
 
         <Input label="E-mail" value={email} readOnly />
 
-        <Input label="Perfil" value={roleLabels[role] ?? role} readOnly />
+        <Input label="Perfil" value={role} readOnly />
 
         <form onSubmit={handleSubmit}>
           <div className="space-y-5">

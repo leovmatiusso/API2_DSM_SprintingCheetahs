@@ -15,10 +15,11 @@ import {
 } from "lucide-react";
 
 import { getCurrentUser } from '@/auth';
+import { CARGOS } from "@/cargos";
 
 const user = getCurrentUser();
 
-const manutencao = user?.role === 'suporte';
+const manutencao = user?.role === CARGOS.SUPORTE;
 
 const ordens = [
   { prioridade: "Alta", status: "Teste" },

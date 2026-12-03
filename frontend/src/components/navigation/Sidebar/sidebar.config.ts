@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import {
   ClipboardList,
   Home,
@@ -22,21 +23,21 @@ export const menuItems: SidebarItemConfig[] = [
     label: "Usuários",
     icon: User,
     path: "/usuarios",
-    roles: ["superusuario", "gestor"],
+    roles: [CARGOS.SUPER_USUARIO, CARGOS.GESTOR],
   },
 
   {
     label: "Times",
     icon: Users,
     path: "/times",
-    roles: ["superusuario", "gestor"],
+    roles: [CARGOS.SUPER_USUARIO, CARGOS.GESTOR],
   },
 
   {
     label: "Histórico de atividade",
     icon: Activity,
     path: "/historico-atividade",
-    roles: ["superusuario", "gestor"],
+    roles: [CARGOS.SUPER_USUARIO, CARGOS.GESTOR],
   },
 
   {
@@ -49,28 +50,28 @@ export const menuItems: SidebarItemConfig[] = [
     label: "Projetos",
     icon: ClipboardList,
     path: "/projetos-totais",
-    excludedRoles: ["suporte"],
+    excludedRoles: [CARGOS.SUPORTE],
   },
 
   {
     label: "Manutenções",
     icon: Wrench,
     path: "/manutencoes-totais",
-    excludedRoles: ["comercial"],
+    excludedRoles: [CARGOS.COMERCIAL],
   },
 
   {
     label: "Novo projeto",
     icon: CirclePlus,
     path: "/novo-projeto",
-    roles: ["comercial"],
+    roles: [CARGOS.COMERCIAL],
   },
 
   {
     label: "Nova manutenção",
     icon: CirclePlus,
     path: "/os/nova-manutencao-suporte",
-    roles: ["suporte"],
+    roles: [CARGOS.SUPORTE],
   },
 
 ];

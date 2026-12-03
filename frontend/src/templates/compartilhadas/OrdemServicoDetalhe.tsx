@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -294,21 +295,27 @@ export default function OrdemServicoDetalhe() {
       Number(ordem.time.responsavel_id) === Number(currentUser.id),
   );
   
-  const podeGerenciarPdfs = currentUser?.role === "monitoramento";
+  const podeGerenciarPdfs = currentUser?.role === CARGOS.MONITORAMENTO;
 
   const timeMonitoramento = isTimeMonitoramento(ordem?.departamento);
-  const podeAlterarTimeResponsavel = ["comercial", "suporte", "gestor", "superusuario"].includes(
-    currentUser?.role ?? "",
-  );
+  const podeAlterarTimeResponsavel = [
+    CARGOS.COMERCIAL,
+    CARGOS.SUPORTE,
+    CARGOS.GESTOR,
+    CARGOS.SUPER_USUARIO,
+  ].some((role) => role === currentUser?.role);
   const podeEditarOSDuranteVerificacao = [
-    "gestor",
-    "superusuario",
-    "comercial",
-    "suporte",
-  ].includes(currentUser?.role ?? "");
-  const perfilPodeExcluir = ["gestor", "superusuario", "comercial", "suporte"].includes(
-    currentUser?.role ?? "",
-  );
+    CARGOS.GESTOR,
+    CARGOS.SUPER_USUARIO,
+    CARGOS.COMERCIAL,
+    CARGOS.SUPORTE,
+  ].some((role) => role === currentUser?.role);
+  const perfilPodeExcluir = [
+    CARGOS.GESTOR,
+    CARGOS.SUPER_USUARIO,
+    CARGOS.COMERCIAL,
+    CARGOS.SUPORTE,
+  ].some((role) => role === currentUser?.role);
   const podeExcluir = Boolean(
       ordem &&
       currentUser &&
@@ -316,7 +323,7 @@ export default function OrdemServicoDetalhe() {
       ordem.status !== "concluida" &&
       ordem.status !== "verificacao",
   );
-  const podeVerificar = currentUser?.role === "monitoramento" && ordem?.status === "verificacao";
+  const podeVerificar = currentUser?.role === CARGOS.MONITORAMENTO && ordem?.status === "verificacao";
   const emVerificacao = ordem?.status === "verificacao";
   // Aprovada pelo monitoramento: voltou ao time em Review, aguardando o resumo do líder.
   const aprovadaNaVerificacao = ordem?.status === "review" && Boolean(ordem?.aprovada_verificacao);
@@ -501,7 +508,7 @@ export default function OrdemServicoDetalhe() {
         data_limite: dataLimiteEdit,
         id_time_responsavel: timeResponsavelIdEdit,
         equipamentos: equipamentosParaPayload(equipamentosEdit),
-        ...(currentUser?.role === "superusuario" ? { os_status: statusEdit } : {}),
+        ...(currentUser?.role === CARGOS.SUPER_USUARIO ? { os_status: statusEdit } : {}),
       };
       await atualizarOrdemServico(osId, dadosEdicao);
       await salvarAnexosEdicao("os", osId, anexosNovosEdit, anexosRemovidosEdit);
@@ -723,9 +730,9 @@ export default function OrdemServicoDetalhe() {
                   status={ordem.status}
                   responsavelDoTime={responsavelDoTime}
                   timeMonitoramento={timeMonitoramento}
-                  superusuario={currentUser?.role === "superusuario"}
+                  superusuario={currentUser?.role === CARGOS.SUPER_USUARIO}
                   aprovadaNaVerificacao={aprovadaNaVerificacao}
-                  suporteManutencao={currentUser?.role === "suporte" && ordem?.manutencao_id != null}
+                  suporteManutencao={currentUser?.role === CARGOS.SUPORTE && ordem?.manutencao_id != null}
                   disabled={atualizandoStatus}
                   onChange={alterarStatus}
                 />
@@ -759,7 +766,7 @@ export default function OrdemServicoDetalhe() {
                   {ordem.ultima_reprovacao.justificativa}
                 </p>
                 <p className="text-text-muted m-0 text-xs">
-                  {ordem.ultima_reprovacao.usuario ?? "Monitoramento"} em{" "}
+                  {ordem.ultima_reprovacao.usuario ?? CARGOS.MONITORAMENTO} em{" "}
                   {ordem.ultima_reprovacao.data}
                 </p>
               </div>
@@ -778,7 +785,7 @@ export default function OrdemServicoDetalhe() {
                     : "O líder do time deve registrar o resumo das atividades para concluir esta OS."}
                 </p>
                 <p className="text-text-muted m-0 text-xs">
-                  {ordem.aprovada_verificacao.usuario ?? "Monitoramento"} em {ordem.aprovada_verificacao.data}
+                  {ordem.aprovada_verificacao.usuario ?? CARGOS.MONITORAMENTO} em {ordem.aprovada_verificacao.data}
                 </p>
               </div>
             )}
@@ -1289,7 +1296,7 @@ export default function OrdemServicoDetalhe() {
             )}
 
             <form onSubmit={handleSalvarEdicao} className="space-y-6">
-              {currentUser?.role === "superusuario" && (
+              {currentUser?.role === CARGOS.SUPER_USUARIO && (
                 <Select
                   id="edit-os-status"
                   label="Status"

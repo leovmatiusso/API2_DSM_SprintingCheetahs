@@ -1,4 +1,6 @@
+import { CARGOS } from "@/cargos";
 import type { OrdemServicoResumo, StatusItem, StatusProjeto } from "@/api";
+import type { Role } from "@/types";
 
 export const PRIORIDADE_LABEL: Record<OrdemServicoResumo["prioridade"], string> = {
   baixa: "Baixa",
@@ -35,7 +37,7 @@ export const STATUS_CLASSE: Record<OrdemServicoResumo["status"], string> = {
 };
 
 export function isTimeMonitoramento(departamento: string | null | undefined): boolean {
-  return departamento?.trim().toLocaleLowerCase("pt-BR").includes("monitoramento") ?? false;
+  return departamento === CARGOS.MONITORAMENTO;
 }
 
 // Status de projeto/manutenção (derivado das O.S.)
@@ -69,7 +71,7 @@ export const STATUS_PROJETO_CLASSE: Record<StatusProjeto, string> = {
 };
 
 // Somente comercial, gestor e superusuário concluem o projeto; os demais mudam para os outros estados.
-export const PERFIS_CONCLUEM_PROJETO = ["comercial", "gestor", "superusuario"];
+export const PERFIS_CONCLUEM_PROJETO: Role[] = [CARGOS.COMERCIAL, CARGOS.GESTOR, CARGOS.SUPER_USUARIO];
 
 export function formatarData(data: string | null): string {
   if (!data) return "—";

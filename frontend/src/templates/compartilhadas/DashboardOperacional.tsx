@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { useEffect, useState } from "react";
 import { getCurrentUser } from "@/auth";
 import { getDashboardResumo } from "@/api";
@@ -21,10 +22,10 @@ const prioridades = [
 ] as const;
 
 const departamentos = [
-  { label: "Produção", key: "producao", color: "bg-primary/30" },
-  { label: "Software", key: "software", color: "bg-success-alt" },
-  { label: "Monitoramento", key: "monitoramento", color: "bg-danger-alt" },
-  { label: "Implantação", key: "implantacao", color: "bg-[var(--rosa-200)]" },
+  { label: CARGOS.PRODUCAO, key: CARGOS.PRODUCAO, color: "bg-primary/30" },
+  { label: CARGOS.SOFTWARE, key: CARGOS.SOFTWARE, color: "bg-success-alt" },
+  { label: CARGOS.MONITORAMENTO, key: CARGOS.MONITORAMENTO, color: "bg-danger-alt" },
+  { label: CARGOS.IMPLANTACAO, key: CARGOS.IMPLANTACAO, color: "bg-[var(--rosa-200)]" },
 ] as const;
 
 function Barras({ titulo, itens, valores }: {
@@ -59,7 +60,11 @@ function Barras({ titulo, itens, valores }: {
   );
 }
 
-export default function DashboardOperacional({ tipo }: { tipo: "suporte" | "comercial" }) {
+export default function DashboardOperacional({
+  tipo,
+}: {
+  tipo: typeof CARGOS.SUPORTE | typeof CARGOS.COMERCIAL;
+}) {
   const user = getCurrentUser();
   const [resumo, setResumo] = useState<DashboardResumo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -75,8 +80,8 @@ export default function DashboardOperacional({ tipo }: { tipo: "suporte" | "come
   }, []);
 
   if (!user) return null;
-  const titulo = tipo === "suporte" ? "Manutenções em andamento" : "Projetos em andamento";
-  const total = tipo === "suporte" ? resumo?.manutencoes.total : resumo?.projetos;
+  const titulo = tipo === CARGOS.SUPORTE ? "Manutenções em andamento" : "Projetos em andamento";
+  const total = tipo === CARGOS.SUPORTE ? resumo?.manutencoes.total : resumo?.projetos;
   const prioridadeData = resumo?.ordens.porPrioridade ?? { baixa: 0, media: 0, alta: 0, critica: 0 };
   const departamentoData = resumo?.ordens.porDepartamento ?? { producao: 0, software: 0, monitoramento: 0, implantacao: 0 };
   const statusData = resumo?.ordens.porStatus ?? { aberta: 0, emAndamento: 0, teste: 0, concluida: 0, bloqueado: 0, review: 0, verificacao: 0 };

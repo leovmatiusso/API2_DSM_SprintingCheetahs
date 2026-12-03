@@ -1,3 +1,4 @@
+import { CARGOS } from "./cargos.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -5,10 +6,10 @@ import { agruparDepartamentos, renderTemplate } from "./report_generation.js";
 
 test("agrupar departamentos preserva ordens e departamentos sem contribuição", () => {
   const departamentos = agruparDepartamentos([
-    { departamento: "Produção", os_descricao: "Instalar o módulo X", os_resumo: "Instalação concluída" } as never,
+    { departamento: CARGOS.PRODUCAO, os_descricao: "Instalar o módulo X", os_resumo: "Instalação concluída" } as never,
   ]);
   assert.deepEqual(departamentos, [
-    { nome: "Produção", ordens: [{ descricao: "Instalar o módulo X", resumo: "Instalação concluída" }] },
+    { nome: CARGOS.PRODUCAO, ordens: [{ descricao: "Instalar o módulo X", resumo: "Instalação concluída" }] },
   ]);
 
   assert.deepEqual(
@@ -61,13 +62,13 @@ test("relatório mostra a descrição e o resumo de cada O.S. no departamento", 
     equipamentos: [],
     departamentos: [
       {
-        nome: "software",
+        nome: CARGOS.SOFTWARE,
         ordens: [
           { descricao: "Corrigir o login <b>", resumo: "Corrigimos. Custo: $& e $1" },
           { descricao: "Segunda O.S.", resumo: "Sem resumo informado." },
         ],
       },
-      { nome: "producao", ordens: [{ descricao: "Montar o painel", resumo: "Painel montado." }] },
+      { nome: CARGOS.PRODUCAO, ordens: [{ descricao: "Montar o painel", resumo: "Painel montado." }] },
     ],
   });
   assert.match(html, /<strong>Descrição:<\/strong> Corrigir o login &lt;b&gt;/);

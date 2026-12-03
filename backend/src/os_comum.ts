@@ -1,3 +1,4 @@
+import { CARGOS } from "./cargos.js";
 import type { RowDataPacket } from "mysql2";
 
 import type { Role, User } from "./users.js";
@@ -8,7 +9,7 @@ import type { Role, User } from "./users.js";
 //  - suporte: O.S. vinculadas a manutenções
 // Os demais perfis (produção, software, implantação, monitoramento) enxergam apenas
 // as O.S. direcionadas ao seu time.
-export const PERFIS_DE_TIME: Role[] = ["producao", "software", "implantacao", "monitoramento"];
+export const PERFIS_DE_TIME: Role[] = [CARGOS.PRODUCAO, CARGOS.SOFTWARE, CARGOS.IMPLANTACAO, CARGOS.MONITORAMENTO];
 
 export type StatusItem = "nao_iniciado" | "em_andamento" | "concluido" | "cancelado";
 
@@ -68,10 +69,10 @@ export function mapOS(o: RowDataPacket) {
 
 // Condição SQL (alias "o" = tabela os) com as O.S. que o usuário pode ver.
 export function filtroVisibilidadeOS(user: User): { sql: string; params: number[] } {
-  if (user.role === "gestor" || user.role === "superusuario") return { sql: "1 = 1", params: [] };
-  if (user.role === "comercial") return { sql: "o.projeto_id IS NOT NULL", params: [] };
-  if (user.role === "suporte") return { sql: "o.manutencao_id IS NOT NULL", params: [] };
-  if (user.role === "monitoramento") {
+  if (user.role === CARGOS.GESTOR || user.role === CARGOS.SUPER_USUARIO) return { sql: "1 = 1", params: [] };
+  if (user.role === CARGOS.COMERCIAL) return { sql: "o.projeto_id IS NOT NULL", params: [] };
+  if (user.role === CARGOS.SUPORTE) return { sql: "o.manutencao_id IS NOT NULL", params: [] };
+  if (user.role === CARGOS.MONITORAMENTO) {
     if (user.time_id === null) return { sql: "o.os_status = 'verificacao'", params: [] };
     return {
       sql: "(o.os_status = 'verificacao' OR o.id_time_responsavel = ?)",
@@ -92,10 +93,10 @@ export function podeVerOS(
     os_status?: string | null;
   },
 ): boolean {
-  if (user.role === "gestor" || user.role === "superusuario") return true;
-  if (user.role === "comercial") return os.projeto_id !== null;
-  if (user.role === "suporte") return os.manutencao_id !== null;
-  if (user.role === "monitoramento" && os.os_status === "verificacao") return true;
+  if (user.role === CARGOS.GESTOR || user.role === CARGOS.SUPER_USUARIO) return true;
+  if (user.role === CARGOS.COMERCIAL) return os.projeto_id !== null;
+  if (user.role === CARGOS.SUPORTE) return os.manutencao_id !== null;
+  if (user.role === CARGOS.MONITORAMENTO && os.os_status === "verificacao") return true;
   if (os.id_time_responsavel === null || user.time_id === null) return false;
   return String(os.id_time_responsavel) === String(user.time_id);
 }

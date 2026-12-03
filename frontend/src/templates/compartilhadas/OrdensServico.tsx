@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { useEffect, useState } from "react";
 import { ClipboardList } from "lucide-react";
 import Pagination from "@/components/ui/Pagination";
@@ -51,12 +52,12 @@ export default function OrdensServico() {
   const ordensParaRevisar = ordensFiltradas.filter(
     (os) =>
       os.status === "review" &&
-      (os.time?.responsavel_id === currentUser?.id || currentUser?.role === "superusuario"),
+      (os.time?.responsavel_id === currentUser?.id || currentUser?.role === CARGOS.SUPER_USUARIO),
   );
   const ordensParaVerificar = ordensFiltradas.filter(
     (os) =>
       os.status === "verificacao" &&
-      (currentUser?.role === "monitoramento" || currentUser?.role === "superusuario"),
+      (currentUser?.role === CARGOS.MONITORAMENTO || currentUser?.role === CARGOS.SUPER_USUARIO),
   );
   const idsEmRevisao = new Set([
     ...ordensParaRevisar.map((os) => os.id),

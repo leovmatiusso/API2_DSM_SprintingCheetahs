@@ -1,6 +1,7 @@
 import { Router, type Request, type RequestHandler, type Response } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
+import { CARGOS } from "./cargos.js";
 import { pool } from "./db.js";
 import type { User } from "./users.js";
 
@@ -186,7 +187,8 @@ async function getRelatedEntityRecipients(
   if (includeAdministrators) {
     const [administrators] = await connection.execute<RowDataPacket[]>(
       `SELECT id_usuario FROM usuarios
-        WHERE ativo = TRUE AND cargo IN ('gestor', 'superusuario')`,
+        WHERE ativo = TRUE AND cargo IN (?, ?)`,
+      [CARGOS.GESTOR, CARGOS.SUPER_USUARIO],
     );
     administrators.forEach((row) => ids.add(Number(row.id_usuario)));
   }

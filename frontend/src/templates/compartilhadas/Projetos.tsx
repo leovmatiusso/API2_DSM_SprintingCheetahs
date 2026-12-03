@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
@@ -23,7 +24,7 @@ export default function Projetos() {
   const navigate = useNavigate();
   const [modo, setModo] = useModoVisualizacao("projetos");
   // Mantém a permissão de status existente para todos que já acessam projetos.
-  const podeAlterarStatus = getCurrentUser()?.role !== "suporte";
+  const podeAlterarStatus = getCurrentUser()?.role !== CARGOS.SUPORTE;
 
   const [projetos, setProjetos] = useState<ProjetoResumo[]>([]);
   const [filtros, setFiltros] = useState({ status: "", prioridade: "" });

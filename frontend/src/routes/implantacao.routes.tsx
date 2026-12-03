@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { Route } from "react-router-dom";
 
 import Modulo from "@/templates/Modulo";
@@ -5,7 +6,7 @@ import Modulo from "@/templates/Modulo";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 export const implantacaoRoutes = (
-  <Route element={<ProtectedRoute allowedRoles={["implantacao"]} />}>
+  <Route element={<ProtectedRoute allowedRoles={[CARGOS.IMPLANTACAO]} />}>
     <Route
       path="/execucao/implantacao"
       element={

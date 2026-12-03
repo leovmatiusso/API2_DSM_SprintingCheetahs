@@ -1,3 +1,4 @@
+import { CARGOS } from "./cargos.js";
 import { Router } from "express";
 import type { RequestHandler } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
@@ -18,23 +19,23 @@ import {
   gerarPdfRelatorio,
 } from "./report_generation.js";
 
-const PERFIS_VEEM_TODOS: Role[] = ["gestor", "suporte", "superusuario"];
+const PERFIS_VEEM_TODOS: Role[] = [CARGOS.GESTOR, CARGOS.SUPORTE, CARGOS.SUPER_USUARIO];
 const PERFIS_COM_ACESSO: Role[] = [
-  "gestor",
-  "suporte",
-  "producao",
-  "software",
-  "implantacao",
-  "monitoramento",
+  CARGOS.GESTOR,
+  CARGOS.SUPORTE,
+  CARGOS.PRODUCAO,
+  CARGOS.SOFTWARE,
+  CARGOS.IMPLANTACAO,
+  CARGOS.MONITORAMENTO,
 ];
 
 const TIPOS = ["preventiva", "corretiva", "adaptativa", "evolutiva"] as const;
 // O superusuário consulta e edita todas as manutenções (e cria O.S. dentro delas).
-const PERFIS_CONSULTA: Role[] = [...PERFIS_COM_ACESSO, "superusuario"];
+const PERFIS_CONSULTA: Role[] = [...PERFIS_COM_ACESSO, CARGOS.SUPER_USUARIO];
 
 const PRIORIDADES = ["baixa", "media", "alta", "critica"] as const;
 const STATUS_MANUTENCAO = ["aberta", "em_andamento", "concluida", "cancelada"] as const;
-const PERFIS_CONCLUEM_MANUTENCAO: Role[] = ["gestor", "suporte"];
+const PERFIS_CONCLUEM_MANUTENCAO: Role[] = [CARGOS.GESTOR, CARGOS.SUPORTE];
 
 type Tipo = (typeof TIPOS)[number];
 type Prioridade = (typeof PRIORIDADES)[number];
@@ -299,7 +300,7 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
     }
   });
 
-  router.post("/", requireRole("suporte"), async (req, res) => {
+  router.post("/", requireRole(CARGOS.SUPORTE), async (req, res) => {
     const user = res.locals.user as User;
     const {
       resumo,
@@ -481,7 +482,7 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
       }
 
       // O superusuário pode alterar qualquer status; suporte e gestor podem concluir manutenções.
-      const ehAdministrador = user.role === "superusuario";
+      const ehAdministrador = user.role === CARGOS.SUPER_USUARIO;
       const podeConcluirManutencao = ehAdministrador || PERFIS_CONCLUEM_MANUTENCAO.includes(user.role);
 
       if (

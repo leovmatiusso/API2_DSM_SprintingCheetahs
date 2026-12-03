@@ -1,10 +1,11 @@
 import "@/style/MinhasOS.css";
+import { CARGOS } from "@/cargos";
 import Modulo from "@/templates/Modulo";
 import { getCurrentUser } from "@/auth";
 import type { Role } from "@/types";
 
 const data: Partial<Record<Role, { title: string; description: string; items: string[] }>> = {
-  comercial: {
+  [CARGOS.COMERCIAL]: {
     title: "Minhas Ordens de Serviço — Comercial",
     description: "Acompanhamento das OS de novos projetos abertas pelo usuário Comercial.",
     items: [
@@ -14,7 +15,7 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
       "Consultar informações e anexos permitidos",
     ],
   },
-  suporte: {
+  [CARGOS.SUPORTE]: {
     title: "Minhas Ordens de Serviço — Suporte",
     description: "Acompanhamento das OS de manutenção abertas pelo usuário de Suporte.",
     items: [
@@ -24,7 +25,7 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
       "Consultar histórico do atendimento",
     ],
   },
-  producao: {
+  [CARGOS.PRODUCAO]: {
     title: "Minhas Ordens de Serviço — Produção",
     description: "OS encaminhadas para a equipe de Produção.",
     items: [
@@ -35,7 +36,7 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
       "Concluir etapa de Produção",
     ],
   },
-  software: {
+  [CARGOS.SOFTWARE]: {
     title: "Minhas Ordens de Serviço — Software",
     description: "OS encaminhadas para desenvolvimento ou configuração de software.",
     items: [
@@ -46,7 +47,7 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
       "Concluir desenvolvimento",
     ],
   },
-  implantacao: {
+  [CARGOS.IMPLANTACAO]: {
     title: "Minhas Ordens de Serviço — Implantação",
     description: "OS encaminhadas para instalação ou manutenção no cliente.",
     items: [
@@ -57,7 +58,7 @@ const data: Partial<Record<Role, { title: string; description: string; items: st
       "Consultar histórico",
     ],
   },
-  monitoramento: {
+  [CARGOS.MONITORAMENTO]: {
     title: "Minhas Ordens de Serviço — Monitoramento",
     description: "OS encaminhadas para a equipe de Monitoramento.",
     items: [

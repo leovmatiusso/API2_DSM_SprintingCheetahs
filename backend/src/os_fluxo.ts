@@ -1,3 +1,5 @@
+import { CARGOS } from "./cargos.js";
+
 export type StatusOSFluxo =
   | "aberta"
   | "em andamento"
@@ -26,13 +28,13 @@ export function shouldNotifyCriticalPriority(
 
 // Identifica times de software pelo departamento.
 export function isTimeSoftware(departamento: string | null | undefined): boolean {
-  return String(departamento ?? "").toLowerCase().includes("software");
+  return departamento === CARGOS.SOFTWARE;
 }
 
 // Identifica o time de monitoramento: verifica as O.S. dos outros times e, nas próprias O.S.,
 // conclui direto pelo resumo, sem passar por verificação.
 export function isTimeMonitoramento(departamento: string | null | undefined): boolean {
-  return String(departamento ?? "").toLowerCase().includes("monitoramento");
+  return departamento === CARGOS.MONITORAMENTO;
 }
 
 export function validarTransicaoOS(

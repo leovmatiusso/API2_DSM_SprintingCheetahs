@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import "@/style/Login.css";
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -47,7 +48,7 @@ export default function Login() {
 
       saveSession(result);
 
-      if (result.user.role === "gestor") {
+      if (result.user.role === CARGOS.GESTOR) {
         navigate("/dashboard/gestor", { replace: true });
       } else {
         navigate("/dashboard", { replace: true });
@@ -69,7 +70,7 @@ export default function Login() {
       const result = await login(nextEmail, nextPassword);
       saveSession(result);
 
-      if (result.user.role === "gestor") {
+      if (result.user.role === CARGOS.GESTOR) {
         navigate("/dashboard/gestor", { replace: true });
       } else {
         navigate("/dashboard", { replace: true });
@@ -138,7 +139,7 @@ export default function Login() {
               }}
             >
               admin@empresa.com
-              <span className="select-none">— Superusuário</span>
+              <span className="select-none">— {CARGOS.SUPER_USUARIO}</span>
             </span>
 
             <span
