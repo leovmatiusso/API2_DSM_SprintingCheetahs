@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 import PasswordInput from "@/components/PasswordInput";
 import { Card } from "@/components/ui/Card";
 
@@ -207,49 +207,30 @@ export default function Cadastro({
             required
           />
 
-          <Select
+          <DropdownSelect
             label="Cargo do usuário"
             value={form.role}
-            onChange={(e) =>
+            onChange={(value) =>
               setForm({
                 ...form,
-                role: e.target.value as Role,
+                role: value as Role,
               })
             }
+            placeholder="Selecione um cargo"
+            options={roles.map((role) => ({ value: role.value, label: role.label }))}
             required
-          >
-            <option value="" hidden>
-              Selecione um cargo
-            </option>
-
-            {roles.map((role) => (
-              <option key={role.value} value={role.value}>
-                {role.label}
-              </option>
-            ))}
-          </Select>
+          />
 
           {!semTime && (
-          <Select
-            label={"Time do usuário"}
-            value={form.time_id}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                time_id: e.target.value,
-              })
-            }
-            required
-            disabled={loadingTimes}
-          >
-            <option value="">{loadingTimes ? "Carregando times..." : "Selecione um time"}</option>
-
-            {times.map((time) => (
-              <option key={time.id} value={time.id}>
-                {time.nome_time}
-              </option>
-            ))}
-          </Select>
+            <DropdownSelect
+              label="Time do usuário"
+              value={form.time_id}
+              onChange={(value) => setForm({ ...form, time_id: value })}
+              placeholder={loadingTimes ? "Carregando times..." : "Selecione um time"}
+              options={times.map((time) => ({ value: String(time.id), label: time.nome_time }))}
+              required
+              disabled={loadingTimes}
+            />
           )}
 
           <div className="col-span-full space-x-5">

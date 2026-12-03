@@ -28,7 +28,7 @@ import {
 
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 import Textarea from "@/components/ui/Textarea";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
@@ -460,33 +460,19 @@ export default function NovaOrdemServico() {
           {/* TIME RESPONSÁVEL */}
 
           <div>
-            <Select
+            <DropdownSelect
               id="timeResponsavel"
               label="Time responsável"
               value={timeResponsavel}
-              onChange={(event) =>
-                setTimeResponsavel(
-                  event.target.value,
-                )
-              }
+              onChange={setTimeResponsavel}
+              placeholder={loadingTimes ? "Carregando times..." : "Selecione o time"}
+              options={times.map((time) => ({
+                value: time.id,
+                label: time.nome_time,
+              }))}
               required
               disabled={loadingTimes}
-            >
-              <option value="" hidden>
-                {loadingTimes
-                  ? "Carregando times..."
-                  : "Selecione o time"}
-              </option>
-
-              {times.map((time) => (
-                <option
-                  key={time.id}
-                  value={time.id}
-                >
-                  {time.nome_time}
-                </option>
-              ))}
-            </Select>
+            />
           </div>
 
           {/* PRAZO */}

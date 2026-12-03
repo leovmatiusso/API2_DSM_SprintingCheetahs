@@ -8,7 +8,7 @@ import { CARGOS, DEPARTAMENTOS, type Departamento } from "@/cargos";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 import { Card } from "@/components/ui/Card";
 import EditButton from "@/components/ui/EditMenu";
 import CadastroTimes from "../compartilhadas/CadastroTimes";
@@ -156,6 +156,10 @@ export default function Times() {
       setError("Selecione a equipe relacionada.");
       return;
     }
+    if (!responsavelId) {
+      setError("Selecione uma pessoa responsável.");
+      return;
+    }
 
     try {
       await updateTime(editing.id, {
@@ -189,10 +193,7 @@ export default function Times() {
     }
   }
 
-  // Comercial e suporte não pertencem a times
-  const usuariosElegiveis = users.filter(
-    (user) => user.role !== CARGOS.COMERCIAL && user.role !== CARGOS.SUPORTE,
-  );
+  const usuariosElegiveis = users;
 
   if (mostrarTime) {
     return (
@@ -218,46 +219,37 @@ export default function Times() {
             onChange={(e) => setNomeTime(e.target.value)}
             required
           />
-          <Select
+          <DropdownSelect
             label="Equipe relacionada"
             value={departamento}
-            onChange={(e) => setDepartamento(DEPARTAMENTOS.find((value) => value === e.target.value) ?? "")}
+            onChange={(value) => setDepartamento(DEPARTAMENTOS.find((option) => option === value) ?? "")}
+            placeholder="Selecione uma equipe"
+            options={equipes}
             required
-          >
-            <option value="">Selecione uma equipe</option>
-            {equipes.map((equipe) => (
-              <option key={equipe.value} value={equipe.value}>
-                {equipe.label}
-              </option>
-            ))}
-          </Select>
-          <Select
+          />
+          <DropdownSelect
             label="Pessoa responsável"
             value={responsavelId}
-            onChange={(e) => definirResponsavel(e.target.value)}
+            onChange={definirResponsavel}
+            placeholder="Selecione um usuário"
+            options={usuariosElegiveis.map((user) => ({
+              value: user.id,
+              label: `${user.name} — ${user.email}`,
+            }))}
             required
-          >
-            <option value="">Selecione um usuário</option>
-            {usuariosElegiveis.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.name} — {user.email}
-              </option>
-            ))}
-          </Select>
-          <Select
+          />
+          <DropdownSelect
             label="Pessoas vinculadas"
             value=""
-            onChange={(e) => adicionarPessoa(e.target.value)}
-          >
-            <option value="">Adicionar usuário</option>
-            {usuariosElegiveis
+            onChange={adicionarPessoa}
+            placeholder="Adicionar usuário"
+            options={usuariosElegiveis
               .filter((user) => !pessoasVinculadas.includes(user.id))
-              .map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name}
-                </option>
-              ))}
-          </Select>
+              .map((user) => ({
+                value: user.id,
+                label: `${user.name} — ${user.email}`,
+              }))}
+          />
 
           <div className="flex flex-wrap gap-2 md:col-span-2">
             {pessoasVinculadas.map((id) => {

@@ -28,11 +28,13 @@ export default function SeletorStatusManutencao({
   manutencaoId,
   manutencaoResumo,
   status,
+  podeAlterar,
   onStatusChange,
 }: {
   manutencaoId: string;
   manutencaoResumo: string;
   status: StatusManutencaoValor;
+  podeAlterar: boolean;
   onStatusChange: (status: StatusManutencaoValor) => void;
 }) {
   const [aberto, setAberto] = useState(false);
@@ -76,12 +78,12 @@ export default function SeletorStatusManutencao({
         aria-haspopup="listbox"
         aria-expanded={aberto}
         aria-label={`Status da manutenção ${manutencaoResumo}`}
-        disabled={salvando}
+        disabled={!podeAlterar || salvando}
         onClick={() => setAberto((valor) => !valor)}
         className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium transition disabled:cursor-wait disabled:opacity-60 ${STATUS_MANUTENCAO_CLASSE[status]}`}
       >
         {salvando ? "Salvando..." : STATUS_MANUTENCAO_LABEL[status]}
-        <ChevronDown size={14} aria-hidden="true" />
+        {podeAlterar && <ChevronDown size={14} aria-hidden="true" />}
       </button>
       {aberto && (
         <span

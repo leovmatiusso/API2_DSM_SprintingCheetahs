@@ -49,6 +49,7 @@ const roles: {
 export default function Usuarios() {
   const currentUser = getCurrentUser();
   const isSuperusuario = currentUser?.role === CARGOS.SUPER_USUARIO;
+  const canEditUsers = isSuperusuario || currentUser?.role === CARGOS.GESTOR;
 
   const [users, setUsers] = useState<User[]>([]);
   const [error, setError] = useState("");
@@ -100,7 +101,7 @@ export default function Usuarios() {
   }
 
   function edit(user: User) {
-    if (!isSuperusuario) return;
+    if (!canEditUsers) return;
 
     setEditing(user.id);
     setForm({
@@ -337,7 +338,7 @@ export default function Usuarios() {
                       {getRoleLabel(user.role)}
                     </span>
 
-                    {isSuperusuario && (
+                    {canEditUsers && (
                       <div className="relative justify-self-end">
                         <button
                           type="button"
@@ -356,7 +357,7 @@ export default function Usuarios() {
                               text="Editar"
                               icon={SquarePen}
                             />
-                            {user.role !== CARGOS.SUPER_USUARIO && (
+                            {isSuperusuario && user.role !== CARGOS.SUPER_USUARIO && (
                               <>
                                 <EditButton
                                   type="button"

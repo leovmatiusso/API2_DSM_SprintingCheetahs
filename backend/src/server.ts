@@ -421,8 +421,7 @@ app.post("/api/users", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (
   if (!validRoles.includes(role)) return res.status(400).json({ message: "Perfil inválido." });
   if (password.length < 6) return res.status(400).json({ message: "A senha deve possuir pelo menos 6 caracteres." });
 
-  // Comercial e suporte não pertencem a times
-  const timeIdFinal = PERFIS_SEM_TIME.includes(role) ? null : time_id || null;
+  const timeIdFinal = time_id || null;
 
   const connection = await pool.getConnection();
   try {
@@ -470,7 +469,7 @@ app.post("/api/users", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (
   }
 });
 
-app.put("/api/users/:id", requireRole(CARGOS.SUPER_USUARIO), async (req, res) => {
+app.put("/api/users/:id", requireRole(CARGOS.SUPER_USUARIO, CARGOS.GESTOR), async (req, res) => {
   const id = String(req.params.id);
   const { name, email, password, role, active, time_id } = req.body as Partial<{
     name: string;
@@ -526,12 +525,7 @@ app.put("/api/users/:id", requireRole(CARGOS.SUPER_USUARIO), async (req, res) =>
       }
     }
 
-    const novoCargo = role === undefined ? (current.cargo as Role) : role;
-    const newTimeId = PERFIS_SEM_TIME.includes(novoCargo)
-      ? null
-      : time_id === undefined
-        ? current.time_id
-        : time_id;
+    const newTimeId = time_id === undefined ? current.time_id : time_id;
     const newHash = password === undefined ? current.senha_hash : await hashPassword(password);
 
     await connection.execute(
@@ -634,10 +628,6 @@ app.get("/api/times", requireAuth, async (_req, res) => {
   }
 });
 
-// Comercial e suporte não pertencem a times: enxergam projetos/manutenções
-// diretamente. Só produção, software, implantação e monitoramento são alocados em times.
-const PERFIS_SEM_TIME: Role[] = [CARGOS.COMERCIAL, CARGOS.SUPORTE];
-
 async function validateTimePayload(
   nome_time: string | undefined,
   departamento: string | undefined,
@@ -663,13 +653,10 @@ async function validateTimePayload(
   if (ids.length) {
     const placeholders = ids.map(() => "?").join(",");
     const [rows] = await pool.execute<RowDataPacket[]>(
-      `SELECT id_usuario, cargo FROM usuarios WHERE id_usuario IN (${placeholders})`,
+      `SELECT id_usuario FROM usuarios WHERE id_usuario IN (${placeholders})`,
       ids,
     );
     if (rows.length !== ids.length) return "Uma ou mais pessoas vinculadas são inválidas.";
-    if (rows.some((row) => PERFIS_SEM_TIME.includes(row.cargo as Role))) {
-      return "Usuários das equipes Comercial e Suporte não podem ser alocados em times.";
-    }
   }
 
   const [duplicates] = await pool.execute<RowDataPacket[]>(

@@ -1223,6 +1223,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
 
   router.put("/:osId/status", requireRole(...PERFIS_COM_SUPER), async (req, res) => {
     const user = res.locals.user as User;
+    const administrador = user.role === CARGOS.SUPER_USUARIO;
     const osId = String(req.params.osId);
     const statusInput = req.body?.os_status ?? req.body?.status;
     const statusNovo = typeof statusInput === "string" ? statusInput.trim().toLowerCase() : statusInput;
@@ -1267,7 +1268,11 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         time_responsavel_id: os.time_responsavel_id as number | null,
       });
       const statusAtual = os.os_status as StatusOS;
-      if (statusNovo === "review" && os.time_responsavel_id == null) {
+      if (
+        !administrador &&
+        statusNovo === "review" &&
+        os.time_responsavel_id == null
+      ) {
         return res.status(409).json({
           message: "Cadastre o responsável do time antes de enviar esta OS para revisão.",
         });
@@ -1276,7 +1281,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
       // Enviar de Review para Verificação não depende de consultar o histórico anterior.
       // Isso evita que uma falha/tabela de verificação desatualizada bloqueie a decisão atual do líder.
       const aprovadaNaVerificacao =
-        statusAtual === "review" && statusNovo !== "verificacao"
+        !administrador && statusAtual === "review" && statusNovo !== "verificacao"
           ? Boolean(await buscarAprovacaoPendente(osId))
           : false;
       const suporteGerenciandoManutencao = user.role === CARGOS.SUPORTE && os.manutencao_id !== null;
@@ -1287,14 +1292,14 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
         statusNovo !== "concluida" &&
         statusNovo !== "verificacao" &&
         !aprovadaNaVerificacao;
-      const erroTransicao = fluxoStatusOSSuporte
+      const erroTransicao = administrador || fluxoStatusOSSuporte
         ? null
         : validarTransicaoOS(
             statusAtual,
             statusNovo as StatusOS,
             responsavelDoTime,
             isTimeMonitoramento(os.departamento as string | null),
-            user.role === CARGOS.SUPER_USUARIO,
+            false,
             aprovadaNaVerificacao,
           );
       if (erroTransicao) {
@@ -1424,7 +1429,7 @@ export function createOrdensRouter(requireRole: RequireRole): Router {
   // reprovada: bloqueia e devolve ao time responsável.
   // A O.S. nunca muda de time: o time responsável continua sendo o que a executou.
   // ---------------------------------------------------
-  router.post("/:osId/verificacao", requireRole(CARGOS.MONITORAMENTO), async (req, res) => {
+  router.post("/:osId/verificacao", requireRole(CARGOS.MONITORAMENTO, CARGOS.SUPER_USUARIO), async (req, res) => {
     const user = res.locals.user as User;
     const osId = String(req.params.osId);
     const { resultado, justificativa } = (req.body ?? {}) as {

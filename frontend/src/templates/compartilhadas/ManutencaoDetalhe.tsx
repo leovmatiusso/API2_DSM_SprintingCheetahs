@@ -23,7 +23,7 @@ import BotaoRelatorio from "../compartilhadas/BotaoRelatorio";
 import type { Manutencao, ManutencaoAnexo } from "@/api";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 
 import CampoAnexos, { salvarAnexosEdicao } from "./CampoAnexos";
 import type { AnexoForm } from "./CampoAnexos";
@@ -33,6 +33,8 @@ import { PRIORIDADE_LABEL, formatarData } from "./osEstilos";
 import SeletorPrioridade from "../compartilhadas/SeletorPrioridade";
 import type { PrioridadeValor } from "../compartilhadas/SeletorPrioridade";
 import SeletorStatusManutencao from "../compartilhadas/SeletorStatusManutencao";
+import { getCurrentUser } from "@/auth";
+import { podeEditarManutencao as usuarioPodeEditarManutencao } from "./permissoesItens";
 
 const TIPOS_MANUTENCAO = [
   { value: "preventiva", label: "Preventiva" },
@@ -44,6 +46,7 @@ const TIPOS_MANUTENCAO = [
 export default function ManutencaoDetalhe() {
   const { manutencaoId } = useParams<{ manutencaoId: string }>();
   const navigate = useNavigate();
+  const podeEditar = usuarioPodeEditarManutencao(getCurrentUser()?.role);
 
   const [manutencao, setManutencao] = useState<Manutencao | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -129,6 +132,10 @@ export default function ManutencaoDetalhe() {
       setErroEdicao("Selecione a prioridade.");
       return;
     }
+    if (!tipoManutencao) {
+      setErroEdicao("Selecione o tipo de manutenção.");
+      return;
+    }
 
     try {
       setSalvando(true);
@@ -199,9 +206,11 @@ export default function ManutencaoDetalhe() {
                 dica="O relatório só fica disponível quando todas as OS estiverem concluídas."
               />
 
-              <Button variant="outline" onClick={abrirModalEdicao}>
-                Editar Manutenção
-              </Button>
+              {podeEditar && (
+                <Button variant="outline" onClick={abrirModalEdicao}>
+                  Editar Manutenção
+                </Button>
+              )}
               <Button variant="outline" onClick={() => navigate("/manutencoes")}>
                 Voltar
               </Button>
@@ -223,6 +232,7 @@ export default function ManutencaoDetalhe() {
                       manutencaoId={manutencao.id}
                       manutencaoResumo={manutencao.resumo}
                       status={manutencao.status_manutencao}
+                      podeAlterar={podeEditar}
                       onStatusChange={(status_manutencao) =>
                         setManutencao((atual) => atual ? { ...atual, status_manutencao } : atual)
                       }
@@ -306,42 +316,39 @@ export default function ManutencaoDetalhe() {
                   />
                 </div>
 
-                <Select
+                <DropdownSelect
                   id="edit-tipo"
                   label="Tipo de manutenção"
                   value={tipoManutencao}
-                  onChange={(event) => setTipoManutencao(event.target.value)}
+                  onChange={setTipoManutencao}
+                  placeholder="Selecione o tipo"
+                  options={TIPOS_MANUTENCAO.map((tipo) => ({
+                    value: tipo.value,
+                    label: tipo.label,
+                  }))}
                   required
-                >
-                  <option value="" hidden>
-                    Selecione o tipo
-                  </option>
-                  {TIPOS_MANUTENCAO.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-                </Select>
+                />
 
                 <SeletorPrioridade value={prioridade} onChange={setPrioridade} />
               </div>
 
               {/* LINHA 2: Projeto vinculado */}
               <div className="grid grid-cols-1 gap-x-7 gap-y-6 md:grid-cols-2">
-                <Select
+                <DropdownSelect
                   id="edit-projeto"
                   label="Projeto vinculado (Opcional)"
                   value={projetoId}
-                  onChange={(event) => setProjetoId(event.target.value)}
+                  onChange={setProjetoId}
+                  placeholder={carregandoAux ? "Carregando..." : "Nenhum projeto"}
+                  options={[
+                    { value: "", label: "Nenhum projeto" },
+                    ...projetos.map((projeto) => ({
+                      value: String(projeto.id_projeto),
+                      label: projeto.nome,
+                    })),
+                  ]}
                   disabled={carregandoAux}
-                >
-                  <option value="">Nenhum projeto</option>
-                  {projetos.map((p) => (
-                    <option key={p.id_projeto} value={p.id_projeto}>
-                      {p.nome}
-                    </option>
-                  ))}
-                </Select>
+                />
               </div>
               {/* LINHA 3: Datas */}
               <div className="grid grid-cols-1 gap-x-7 gap-y-6 md:grid-cols-2">

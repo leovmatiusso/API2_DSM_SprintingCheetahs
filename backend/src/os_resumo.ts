@@ -30,14 +30,14 @@ export const LIMITE_RESUMO_OS = 500;
 export const MENSAGEM_RESUMO_OBRIGATORIO = "O resumo da OS é obrigatório";
 export const MENSAGEM_RESUMO_LIMITE = `O resumo pode ter até ${LIMITE_RESUMO_OS} caracteres.`;
 export const MENSAGEM_RESUMO_SEM_PERMISSAO =
-  "Somente o líder da equipe responsável pode ver e registrar o resumo desta OS.";
+  "Somente o líder da equipe responsável ou o administrador pode ver e registrar o resumo desta OS.";
 export const MENSAGEM_RESUMO_JA_CONCLUIDA = "Esta OS já foi concluída.";
 export const MENSAGEM_RESUMO_AGUARDA_APROVACAO =
   "O resumo só pode ser registrado depois que a OS for aprovada na verificação do monitoramento.";
 
 type RequireRole = (...roles: Role[]) => RequestHandler;
 
-// A permissão real é "ser o líder do time da O.S."; o requireRole só garante o login.
+// O resumo pode ser gerenciado pelo líder do time responsável ou pelo administrador.
 const TODOS_OS_PERFIS: Role[] = [
   CARGOS.SUPER_USUARIO,
   CARGOS.GESTOR,
@@ -61,10 +61,13 @@ export function validarResumo(valor: unknown): ResultadoValidacaoResumo {
 
 // Somente o líder do time responsável. O superusuário não conclui O.S. (ele só envia para verificação).
 export function podeGerenciarResumo(
-  user: Pick<User, "id">,
+  user: Pick<User, "id"> & Partial<Pick<User, "role">>,
   os: { time_responsavel_id: number | string | null },
 ): boolean {
-  return os.time_responsavel_id != null && String(os.time_responsavel_id) === String(user.id);
+  return (
+    user.role === CARGOS.SUPER_USUARIO ||
+    (os.time_responsavel_id != null && String(os.time_responsavel_id) === String(user.id))
+  );
 }
 
 // O resumo é liberado quando a O.S. está em Review já aprovada pelo monitoramento

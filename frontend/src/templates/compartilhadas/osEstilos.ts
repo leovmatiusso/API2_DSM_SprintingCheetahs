@@ -27,13 +27,14 @@ export const STATUS_LABEL: Record<OrdemServicoResumo["status"], string> = {
 };
 
 export const STATUS_CLASSE: Record<OrdemServicoResumo["status"], string> = {
-  aberta: "bg-bg-tertiary text-text-muted",
-  "em andamento": "bg-primary-muted text-primary",
+  aberta: "bg-primary-muted text-primary",
+  "em andamento": "bg-success-alt text-success-alt-inverted",
   concluida: "bg-success-alt text-success-alt-inverted",
-  teste: "bg-orange-300/30 text-orange-950",
+  teste: "bg-warning-alt text-warning-alt-inverted",
   bloqueado: "bg-danger-alt text-danger-alt-inverted",
-  review: "bg-warning-alt text-warning-alt-inverted",
-  verificacao: "bg-laranja-alt text-laranja-alt-inverted",
+  review: "bg-laranja-alt text-laranja-alt-inverted",
+  verificacao:
+    "bg-[color-mix(in_srgb,var(--rosa-400)_20%,var(--color-bg))] text-[var(--rosa-700)] dark:text-[var(--rosa-400)]",
 };
 
 export function isTimeMonitoramento(departamento: string | null | undefined): boolean {

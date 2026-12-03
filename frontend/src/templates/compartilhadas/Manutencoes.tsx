@@ -15,12 +15,15 @@ import SeletorStatusManutencao from "./SeletorStatusManutencao";
 import AlternarVisualizacao, { useModoVisualizacao } from "./AlternarVisualizacao";
 import FiltroItens from "./FiltroItens";
 import { STATUS_ITEM_LABEL } from "./osEstilos";
+import { getCurrentUser } from "@/auth";
+import { podeEditarManutencao as usuarioPodeEditarManutencao } from "./permissoesItens";
 
 const ITENS_POR_PAGINA = 10;
 
 export default function Manutencoes() {
   const navigate = useNavigate();
   const [modo, setModo] = useModoVisualizacao("manutencoes");
+  const podeAlterarStatus = usuarioPodeEditarManutencao(getCurrentUser()?.role);
 
   const [manutencoes, setManutencoes] = useState<ManutencaoResumo[]>([]);
   const [filtros, setFiltros] = useState({ status: "", prioridade: "" });
@@ -111,6 +114,7 @@ export default function Manutencoes() {
                   manutencaoId={manutencao.id}
                   manutencaoResumo={manutencao.resumo}
                   status={manutencao.status_manutencao}
+                  podeAlterar={podeAlterarStatus}
                   onStatusChange={(status_manutencao) =>
                     setManutencoes((atuais) => atuais.map((item) =>
                       item.id === manutencao.id ? { ...item, status_manutencao } : item,

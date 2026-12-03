@@ -12,6 +12,20 @@ function obterOpcoes(
   aprovadaNaVerificacao: boolean,
   suporteManutencao: boolean,
 ): OrdemStatus[] {
+  // O administrador pode escolher qualquer estado da O.S.
+  if (superusuario) {
+    const todosOsStatus: OrdemStatus[] = [
+      "aberta",
+      "em andamento",
+      "teste",
+      "review",
+      "verificacao",
+      "bloqueado",
+      "concluida",
+    ];
+    return todosOsStatus.filter((opcao) => opcao !== status);
+  }
+
   // Suporte pode conduzir os status operacionais das O.S. de manutenção.
   // Verificação e conclusão continuam seguindo o fluxo normal do sistema.
   if (suporteManutencao) {
@@ -22,10 +36,6 @@ function obterOpcoes(
   // Aprovada na verificação: a O.S. só sai de Review quando o líder registra o resumo (que a conclui).
   if (status === "review" && aprovadaNaVerificacao) {
     return responsavelDoTime && !timeMonitoramento ? ["verificacao"] : [];
-  }
-  // O superusuário só envia O.S. em Review para verificação.
-  if (superusuario) {
-    return status === "review" && responsavelDoTime && !timeMonitoramento ? ["verificacao"] : [];
   }
   if (status === "review") {
     if (!responsavelDoTime) return [];

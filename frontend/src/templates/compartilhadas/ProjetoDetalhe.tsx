@@ -1,4 +1,3 @@
-import { CARGOS } from "@/cargos";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -20,13 +19,14 @@ import type { Projeto, ProjetoAnexo } from "@/api";
 import { getCurrentUser } from "@/auth";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 
 import CampoAnexos, { salvarAnexosEdicao } from "./CampoAnexos";
 import type { AnexoForm } from "./CampoAnexos";
 import DetalhePainel from "./DetalhePainel";
 import OrdensDoItem from "./OrdensDoItem";
 import SeletorStatusProjeto from "./SeletorStatusProjeto";
+import { podeEditarProjeto as usuarioPodeEditarProjeto } from "./permissoesItens";
 import { PRIORIDADE_LABEL, formatarData } from "./osEstilos";
 import SeletorPrioridade from "../compartilhadas/SeletorPrioridade";
 import type { PrioridadeValor } from "../compartilhadas/SeletorPrioridade";
@@ -38,7 +38,7 @@ export default function ProjetoDetalhe() {
   const { projetoId } = useParams<{ projetoId: string }>();
   const navigate = useNavigate();
   const role = getCurrentUser()?.role;
-  const podeAlterarStatus = role !== CARGOS.SUPORTE;
+  const podeEditar = usuarioPodeEditarProjeto(role);
 
   const [projeto, setProjeto] = useState<Projeto | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -128,6 +128,14 @@ export default function ProjetoDetalhe() {
       setErroEdicao("Selecione a prioridade.");
       return;
     }
+    if (!vendedor) {
+      setErroEdicao("Selecione o vendedor.");
+      return;
+    }
+    if (!tipoSistema) {
+      setErroEdicao("Selecione o tipo de sistema.");
+      return;
+    }
 
     try {
       setSalvando(true);
@@ -200,9 +208,11 @@ export default function ProjetoDetalhe() {
                 }>
                 </BotaoRelatorio>
 
-                <Button variant="outline" onClick={abrirModalEdicao}>
-                  Editar Projeto
-                </Button>
+                {podeEditar && (
+                  <Button variant="outline" onClick={abrirModalEdicao}>
+                    Editar Projeto
+                  </Button>
+                )}
                 <Button variant="outline" onClick={() => navigate("/projetos-totais")}>
                   Voltar
                 </Button>
@@ -219,7 +229,7 @@ export default function ProjetoDetalhe() {
                       projetoId={projeto.id}
                       projetoNome={projeto.nome}
                       status={projeto.status}
-                      podeAlterar={podeAlterarStatus}
+                      podeAlterar={podeEditar}
                       onStatusChange={(status) => setProjeto((atual) => atual ? { ...atual, status } : atual)}
                     />
                   ),
@@ -323,45 +333,31 @@ export default function ProjetoDetalhe() {
                   />
                 </div>
 
-                <Select
+                <DropdownSelect
                   id="edit-vendedor"
                   label="Vendedor"
                   value={vendedor}
-                  onChange={(event) => setVendedor(event.target.value)}
+                  onChange={setVendedor}
+                  placeholder={carregandoVendedores ? "Carregando..." : "Selecione o vendedor"}
+                  options={vendedores.map((v) => ({ value: v.nome, label: v.nome }))}
                   disabled={carregandoVendedores}
                   required
-                >
-                  <option value="" hidden>
-                    {carregandoVendedores ? "Carregando..." : "Selecione o vendedor"}
-                  </option>
-                  {vendedores.map((v) => (
-                    <option key={v.id_usuario} value={v.nome}>
-                      {v.nome}
-                    </option>
-                  ))}
-                </Select>
+                />
 
                 <SeletorPrioridade value={prioridade} onChange={setPrioridade} />
               </div>
 
               {/* LINHA 2: Tipo de sistema e Datas */}
               <div className="grid grid-cols-1 gap-x-7 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
-                <Select
+                <DropdownSelect
                   id="edit-tipo-sistema"
                   label="Tipo de sistema"
                   value={tipoSistema}
-                  onChange={(event) => setTipoSistema(event.target.value)}
+                  onChange={setTipoSistema}
+                  placeholder="Selecione o tipo de sistema"
+                  options={TIPOS_SISTEMA.map((tipo) => ({ value: tipo, label: tipo }))}
                   required
-                >
-                  <option value="" hidden>
-                    Selecione o tipo de sistema
-                  </option>
-                  {TIPOS_SISTEMA.map((tipo) => (
-                    <option key={tipo} value={tipo}>
-                      {tipo}
-                    </option>
-                  ))}
-                </Select>
+                />
 
                 <Input
                   id="edit-data-assinatura"

@@ -2,7 +2,18 @@ import { CARGOS } from "@/cargos";
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, ClipboardList, Download, History, File, Link, X, Upload, ExternalLink } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ClipboardList,
+  Download,
+  History,
+  File,
+  Link,
+  X,
+  Upload,
+  ExternalLink,
+} from "lucide-react";
 
 import {
   ApiError,
@@ -30,7 +41,7 @@ import type {
 import Button from "@/components/ui/Button";
 import { Card, CardTitle } from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 import Textarea from "@/components/ui/Textarea";
 import { getCurrentUser } from "@/auth";
 import NotificationToast from "@/components/ui/Notification/NotificationToast";
@@ -38,7 +49,10 @@ import NotificationToast from "@/components/ui/Notification/NotificationToast";
 import SeletorStatusOS from "./SeletorStatusOS";
 import SeletorPrioridade from "../compartilhadas/SeletorPrioridade";
 import type { PrioridadeValor } from "../compartilhadas/SeletorPrioridade";
-import CampoEquipamentos, { equipamentosParaPayload, nomeEquipamento } from "../compartilhadas/CampoEquipamentos";
+import CampoEquipamentos, {
+  equipamentosParaPayload,
+  nomeEquipamento,
+} from "../compartilhadas/CampoEquipamentos";
 import type { EquipamentoForm } from "../compartilhadas/CampoEquipamentos";
 import CampoAnexos, { salvarAnexosEdicao } from "./CampoAnexos";
 import type { AnexoForm } from "./CampoAnexos";
@@ -90,7 +104,7 @@ function ModalConfirmacao({
   perigo?: boolean;
   textoEnviando?: string;
   erro: string | null;
-  
+
   onConfirmar: () => void;
   onCancelar: () => void;
 }) {
@@ -199,7 +213,10 @@ function PaginacaoHistorico({
   if (totalPaginas <= 1) return null;
 
   return (
-    <nav aria-label="Paginação do histórico" className="text-text-muted mt-4 flex items-center justify-center gap-4 text-sm">
+    <nav
+      aria-label="Paginação do histórico"
+      className="text-text-muted mt-4 flex items-center justify-center gap-4 text-sm"
+    >
       <button
         type="button"
         onClick={() => onMudarPagina(pagina - 1)}
@@ -209,7 +226,9 @@ function PaginacaoHistorico({
       >
         &lt;
       </button>
-      <span aria-live="polite">Página {pagina + 1} de {totalPaginas}</span>
+      <span aria-live="polite">
+        Página {pagina + 1} de {totalPaginas}
+      </span>
       <button
         type="button"
         onClick={() => onMudarPagina(pagina + 1)}
@@ -236,7 +255,10 @@ export default function OrdemServicoDetalhe() {
   const [atualizandoStatus, setAtualizandoStatus] = useState(false);
   const [resumoOS, setResumoOS] = useState("");
   const [salvandoResumo, setSalvandoResumo] = useState(false);
-  const [modalFeedbackResumo, setModalFeedbackResumo] = useState<{ tipo: "success" | "error"; mensagem: string } | null>(null);
+  const [modalFeedbackResumo, setModalFeedbackResumo] = useState<{
+    tipo: "success" | "error";
+    mensagem: string;
+  } | null>(null);
 
   // Estados da verificação pelo monitoramento
   const [confirmarAprovacao, setConfirmarAprovacao] = useState(false);
@@ -245,7 +267,7 @@ export default function OrdemServicoDetalhe() {
   const [erroMotivo, setErroMotivo] = useState<string | null>(null);
   const [erroVerificacao, setErroVerificacao] = useState<string | null>(null);
   const [enviandoVerificacao, setEnviandoVerificacao] = useState(false);
-   // Exclusão da O.S.
+  // Exclusão da O.S.
   const [confirmarExclusao, setConfirmarExclusao] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [erroExclusao, setErroExclusao] = useState<string | null>(null);
@@ -261,7 +283,9 @@ export default function OrdemServicoDetalhe() {
     paginaHistorico * itensPorPaginaHistorico,
     (paginaHistorico + 1) * itensPorPaginaHistorico,
   );
-  const totalPaginasHistoricoModal = Math.ceil(eventosHistorico.length / itensPorPaginaHistoricoModal);
+  const totalPaginasHistoricoModal = Math.ceil(
+    eventosHistorico.length / itensPorPaginaHistoricoModal,
+  );
   const eventosModal = eventosHistorico.slice(
     paginaHistoricoModal * itensPorPaginaHistoricoModal,
     (paginaHistoricoModal + 1) * itensPorPaginaHistoricoModal,
@@ -287,14 +311,18 @@ export default function OrdemServicoDetalhe() {
   const [pdfs, setPdfs] = useState<RelatorioOS[]>([]);
   const [carregandoPdfs, setCarregandoPdfs] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
-  const [feedbackPdf, setFeedbackPdf] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedbackPdf, setFeedbackPdf] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const responsavelDoTime = Boolean(
-    currentUser?.id && ordem?.time?.responsavel_id != null &&
-      Number(ordem.time.responsavel_id) === Number(currentUser.id),
+    currentUser?.id &&
+    ordem?.time?.responsavel_id != null &&
+    Number(ordem.time.responsavel_id) === Number(currentUser.id),
   );
-  
+
   const podeGerenciarPdfs = currentUser?.role === CARGOS.MONITORAMENTO;
 
   const timeMonitoramento = isTimeMonitoramento(ordem?.departamento);
@@ -317,22 +345,26 @@ export default function OrdemServicoDetalhe() {
     CARGOS.SUPORTE,
   ].some((role) => role === currentUser?.role);
   const podeExcluir = Boolean(
-      ordem &&
-      currentUser &&
-      (perfilPodeExcluir || responsavelDoTime) &&
-      ordem.status !== "concluida" &&
-      ordem.status !== "verificacao",
+    ordem &&
+    currentUser &&
+    perfilPodeExcluir &&
+    ordem.status !== "concluida" &&
+    ordem.status !== "verificacao",
   );
-  const podeVerificar = currentUser?.role === CARGOS.MONITORAMENTO && ordem?.status === "verificacao";
+  const podeVerificar =
+    (currentUser?.role === CARGOS.MONITORAMENTO || currentUser?.role === CARGOS.SUPER_USUARIO) &&
+    ordem?.status === "verificacao";
   const emVerificacao = ordem?.status === "verificacao";
   // Aprovada pelo monitoramento: voltou ao time em Review, aguardando o resumo do líder.
   const aprovadaNaVerificacao = ordem?.status === "review" && Boolean(ordem?.aprovada_verificacao);
-  // O resumo só aparece para o líder do time, depois da aprovação. Registrá-lo conclui a O.S.
+  // O líder do time ou o administrador pode registrar o resumo após a liberação.
   // (O.S. do próprio monitoramento não passa por verificação e libera o resumo direto em Review.)
   const resumoLiberado = ordem?.status === "review" && (aprovadaNaVerificacao || timeMonitoramento);
   const osConcluida = ordem?.status === "concluida";
-  const podeEditarResumo = responsavelDoTime && resumoLiberado;
-  const podeVerResumo = responsavelDoTime && (resumoLiberado || osConcluida);
+  const podeGerenciarResumoOS =
+    responsavelDoTime || currentUser?.role === CARGOS.SUPER_USUARIO;
+  const podeEditarResumo = podeGerenciarResumoOS && resumoLiberado;
+  const podeVerResumo = podeGerenciarResumoOS && (resumoLiberado || osConcluida);
 
   // Carrega o resumo já registrado para a O.S.
   useEffect(() => {
@@ -368,7 +400,7 @@ export default function OrdemServicoDetalhe() {
             o.equipamentos.map((eq) => ({
               nome: eq.nome,
               quantidade: eq.quantidade,
-            }))
+            })),
           );
           setCarregandoPdfs(true);
           void getRelatoriosOS(osId)
@@ -379,9 +411,10 @@ export default function OrdemServicoDetalhe() {
               if (ativo) {
                 setFeedbackPdf({
                   type: "error",
-                  message: erroRelatorios instanceof Error
-                    ? erroRelatorios.message
-                    : "Não foi possível carregar os relatórios.",
+                  message:
+                    erroRelatorios instanceof Error
+                      ? erroRelatorios.message
+                      : "Não foi possível carregar os relatórios.",
                 });
               }
             })
@@ -397,9 +430,7 @@ export default function OrdemServicoDetalhe() {
           return;
         }
         setErro(
-          error instanceof Error
-            ? error.message
-            : "Não foi possível carregar a ordem de serviço.",
+          error instanceof Error ? error.message : "Não foi possível carregar a ordem de serviço.",
         );
       } finally {
         if (ativo) setCarregando(false);
@@ -416,11 +447,18 @@ export default function OrdemServicoDetalhe() {
     let ativo = true;
     if (!osId) return;
     getHistoricoOS(osId)
-      .then(({ historico }) => { if (ativo) setEventosHistorico(historico); })
+      .then(({ historico }) => {
+        if (ativo) setEventosHistorico(historico);
+      })
       .catch((error: unknown) => {
-        if (ativo) setErroHistorico(error instanceof Error ? error.message : "Não foi possível carregar o histórico da OS.");
+        if (ativo)
+          setErroHistorico(
+            error instanceof Error ? error.message : "Não foi possível carregar o histórico da OS.",
+          );
       });
-    return () => { ativo = false; };
+    return () => {
+      ativo = false;
+    };
   }, [osId]);
 
   const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -438,7 +476,8 @@ export default function OrdemServicoDetalhe() {
     } catch (erroUpload) {
       setFeedbackPdf({
         type: "error",
-        message: erroUpload instanceof Error ? erroUpload.message : "Não foi possível enviar o relatório.",
+        message:
+          erroUpload instanceof Error ? erroUpload.message : "Não foi possível enviar o relatório.",
       });
     } finally {
       setUploadingPdf(false);
@@ -453,7 +492,10 @@ export default function OrdemServicoDetalhe() {
     } catch (erroRelatorio) {
       setFeedbackPdf({
         type: "error",
-        message: erroRelatorio instanceof Error ? erroRelatorio.message : "Não foi possível abrir o relatório.",
+        message:
+          erroRelatorio instanceof Error
+            ? erroRelatorio.message
+            : "Não foi possível abrir o relatório.",
       });
     }
   };
@@ -466,14 +508,14 @@ export default function OrdemServicoDetalhe() {
         ordem.equipamentos.map((eq) => ({
           nome: eq.nome,
           quantidade: eq.quantidade,
-        }))
+        })),
       );
     }
     setAnexosNovosEdit([]);
     setAnexosRemovidosEdit([]);
     setErroEdicao(null);
     setModalEdicaoAberto(true);
-    
+
     if (podeAlterarTimeResponsavel && times.length === 0) {
       setCarregandoTimes(true);
       try {
@@ -494,6 +536,10 @@ export default function OrdemServicoDetalhe() {
 
     if (!prioridadeEdit) {
       setErroEdicao("Selecione a prioridade.");
+      return;
+    }
+    if (podeAlterarTimeResponsavel && !timeResponsavelIdEdit) {
+      setErroEdicao("Selecione o time responsável.");
       return;
     }
 
@@ -532,7 +578,11 @@ export default function OrdemServicoDetalhe() {
           const respostaHistorico = await getHistoricoOS(osId);
           setEventosHistorico(respostaHistorico.historico);
         } catch (errorHistorico) {
-          setErroHistorico(errorHistorico instanceof Error ? errorHistorico.message : "Não foi possível carregar o histórico da OS.");
+          setErroHistorico(
+            errorHistorico instanceof Error
+              ? errorHistorico.message
+              : "Não foi possível carregar o histórico da OS.",
+          );
         }
         setModalEdicaoAberto(false);
       } catch (error) {
@@ -542,7 +592,9 @@ export default function OrdemServicoDetalhe() {
         }
         setModalEdicaoAberto(false);
         setErro(
-          error instanceof Error ? error.message : "Não foi possível recarregar a ordem de serviço.",
+          error instanceof Error
+            ? error.message
+            : "Não foi possível recarregar a ordem de serviço.",
         );
       }
     } catch (error) {
@@ -560,9 +612,7 @@ export default function OrdemServicoDetalhe() {
     try {
       await abrirAnexoOS(ordem.id, anexo);
     } catch (error) {
-      setErroAnexo(
-        error instanceof Error ? error.message : "Não foi possível abrir o anexo.",
-      );
+      setErroAnexo(error instanceof Error ? error.message : "Não foi possível abrir o anexo.");
     }
   }
 
@@ -595,7 +645,9 @@ export default function OrdemServicoDetalhe() {
       mostrarAvisoOS("success", "OS excluída", resposta.message);
       navigate(ROTA_LISTA_OS, { replace: true });
     } catch (error) {
-      setErroExclusao(error instanceof Error ? error.message : "Não foi possível excluir a ordem de serviço.");
+      setErroExclusao(
+        error instanceof Error ? error.message : "Não foi possível excluir a ordem de serviço.",
+      );
       setExcluindo(false);
     }
   }
@@ -613,7 +665,10 @@ export default function OrdemServicoDetalhe() {
       return;
     }
     if (!resumoLiberado) {
-      mostrarFeedbackResumo("error", "O resumo só pode ser registrado depois que a OS for aprovada na verificação do monitoramento.");
+      mostrarFeedbackResumo(
+        "error",
+        "O resumo só pode ser registrado depois que a OS for aprovada na verificação do monitoramento.",
+      );
       return;
     }
 
@@ -626,7 +681,10 @@ export default function OrdemServicoDetalhe() {
       window.dispatchEvent(new Event("notifications:refresh"));
       mostrarFeedbackResumo("success", resposta.message);
     } catch (error) {
-      mostrarFeedbackResumo("error", error instanceof Error ? error.message : "Não foi possível registrar o resumo.");
+      mostrarFeedbackResumo(
+        "error",
+        error instanceof Error ? error.message : "Não foi possível registrar o resumo.",
+      );
     } finally {
       setSalvandoResumo(false);
     }
@@ -684,7 +742,7 @@ export default function OrdemServicoDetalhe() {
             <p className="text-danger mb-4 text-sm" role="alert">
               {erro ?? "Ordem de serviço não encontrada."}
             </p>
-            <Button variant="outline" onClick={() => navigate('/os/disponiveis')}>
+            <Button variant="outline" onClick={() => navigate("/os/disponiveis")}>
               Voltar
             </Button>
           </div>
@@ -700,9 +758,7 @@ export default function OrdemServicoDetalhe() {
                   <h1 className="text-text m-0 text-2xl leading-tight font-bold break-words md:text-[28px]">
                     {ordem.titulo}
                   </h1>
-                  <p className="text-text-muted mt-1 mb-0 text-sm">
-                    Veja os detalhes da OS
-                  </p>
+                  <p className="text-text-muted mt-1 mb-0 text-sm">Veja os detalhes da OS</p>
                 </div>
               </div>
 
@@ -732,7 +788,9 @@ export default function OrdemServicoDetalhe() {
                   timeMonitoramento={timeMonitoramento}
                   superusuario={currentUser?.role === CARGOS.SUPER_USUARIO}
                   aprovadaNaVerificacao={aprovadaNaVerificacao}
-                  suporteManutencao={currentUser?.role === CARGOS.SUPORTE && ordem?.manutencao_id != null}
+                  suporteManutencao={
+                    currentUser?.role === CARGOS.SUPORTE && ordem?.manutencao_id != null
+                  }
                   disabled={atualizandoStatus}
                   onChange={alterarStatus}
                 />
@@ -774,7 +832,10 @@ export default function OrdemServicoDetalhe() {
 
             {/* Indicativo: aprovada pelo monitoramento, aguardando o resumo do líder */}
             {aprovadaNaVerificacao && ordem.aprovada_verificacao && (
-              <div className="border-success/30 bg-success/10 mb-8 rounded-lg border p-4" role="status">
+              <div
+                className="border-success/30 bg-success/10 mb-8 rounded-lg border p-4"
+                role="status"
+              >
                 <div className="text-success flex items-center gap-2 text-sm font-semibold">
                   <CheckCircle2 size={17} aria-hidden="true" />
                   Aprovada na verificação do monitoramento
@@ -785,23 +846,31 @@ export default function OrdemServicoDetalhe() {
                     : "O líder do time deve registrar o resumo das atividades para concluir esta OS."}
                 </p>
                 <p className="text-text-muted m-0 text-xs">
-                  {ordem.aprovada_verificacao.usuario ?? CARGOS.MONITORAMENTO} em {ordem.aprovada_verificacao.data}
+                  {ordem.aprovada_verificacao.usuario ?? CARGOS.MONITORAMENTO} em{" "}
+                  {ordem.aprovada_verificacao.data}
                 </p>
               </div>
             )}
 
             {podeVerResumo && (
-              <section aria-labelledby="resumo-os" className="border-border mb-8 rounded-lg border p-4 md:p-5">
+              <section
+                aria-labelledby="resumo-os"
+                className="border-border mb-8 rounded-lg border p-4 md:p-5"
+              >
                 <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 id="resumo-os" className="text-text m-0 text-base font-bold">Resumo das atividades</h2>
+                    <h2 id="resumo-os" className="text-text m-0 text-base font-bold">
+                      Resumo das atividades
+                    </h2>
                     <p className="text-text-muted mt-1 mb-0 text-sm">
                       {osConcluida
                         ? "Resumo registrado. Esta OS já foi concluída."
                         : "Registre em poucas palavras o trabalho realizado pela equipe. Ao registrar o resumo, a OS será concluída."}
                     </p>
                   </div>
-                  <span className="text-text-muted text-xs">{resumoOS.length}/{LIMITE_RESUMO_OS}</span>
+                  <span className="text-text-muted text-xs">
+                    {resumoOS.length}/{LIMITE_RESUMO_OS}
+                  </span>
                 </div>
                 <Textarea
                   id="resumo-atividades-os"
@@ -833,7 +902,8 @@ export default function OrdemServicoDetalhe() {
                   Esta OS aguarda a sua verificação
                 </h2>
                 <p className="text-text-muted mt-1 mb-4 text-sm">
-                  Aprove para devolver a OS à equipe, que registrará o resumo e a concluirá, ou reprove para bloqueá-la.
+                  Aprove para devolver a OS à equipe, que registrará o resumo e a concluirá, ou
+                  reprove para bloqueá-la.
                 </p>
 
                 {reprovando ? (
@@ -861,7 +931,11 @@ export default function OrdemServicoDetalhe() {
                       disabled={enviandoVerificacao}
                     />
                     {erroMotivo && (
-                      <p id="erro-motivo-reprovacao" className="text-danger mt-1.5 mb-0 text-xs" role="alert">
+                      <p
+                        id="erro-motivo-reprovacao"
+                        className="text-danger mt-1.5 mb-0 text-xs"
+                        role="alert"
+                      >
                         {erroMotivo}
                       </p>
                     )}
@@ -914,9 +988,7 @@ export default function OrdemServicoDetalhe() {
 
             {/* Descrição */}
             <div className="mb-8">
-              <span className="text-text mb-1.5 block text-base font-semibold">
-                Descrição
-              </span>
+              <span className="text-text mb-1.5 block text-base font-semibold">Descrição</span>
               <div className="border-border text-text min-h-33 rounded-lg border p-3.5 text-sm leading-6 break-words whitespace-pre-line">
                 {ordem.descricao || "Sem descrição"}
               </div>
@@ -972,7 +1044,7 @@ export default function OrdemServicoDetalhe() {
                           {formatarTamanho(anexo.tamanho)}
                         </span>
                       </li>
-                      ))}
+                    ))}
                   </ul>
                 ) : (
                   <p className="text-text-muted m-0 text-sm">Nenhum anexo</p>
@@ -989,11 +1061,13 @@ export default function OrdemServicoDetalhe() {
             {/* ========================================================================= */}
             {/* 🚀 [US27] - SEÇÃO DE RELATÓRIOS DE TESTE (PDF) COM RESTRIÇÃO DE PERMISSÃO */}
             {/* ========================================================================= */}
-            <div className="border-border bg-bg-secondary rounded-xl border p-4 sm:p-6 mb-8 space-y-5">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="border-border bg-bg-secondary mb-8 space-y-5 rounded-xl border p-4 sm:p-6">
+              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <h3 className="text-lg font-bold text-text">Relatórios de Teste (PDF)</h3>
-                  <p className="text-sm text-muted mt-0.5">Histórico de laudos e resultados vinculados a esta Ordem de Serviço.</p>
+                  <h3 className="text-text text-lg font-bold">Relatórios de Teste (PDF)</h3>
+                  <p className="text-muted mt-0.5 text-sm">
+                    Histórico de laudos e resultados vinculados a esta Ordem de Serviço.
+                  </p>
                 </div>
 
                 {/* O botão de anexar só aparece se o usuário tiver permissão para gerenciar */}
@@ -1010,23 +1084,38 @@ export default function OrdemServicoDetalhe() {
                     />
                     <label
                       htmlFor="pdf-upload-input-detalhe"
-                      className={`inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold text-text-inverted transition-all shadow-sm cursor-pointer ${
-                        uploadingPdf 
-                          ? 'bg-primary/50 cursor-not-allowed' 
-                          : 'bg-primary hover:bg-primary-hover active:scale-[0.98]'
+                      className={`text-text-inverted inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold shadow-sm transition-all ${
+                        uploadingPdf
+                          ? "bg-primary/50 cursor-not-allowed"
+                          : "bg-primary hover:bg-primary-hover active:scale-[0.98]"
                       }`}
                     >
                       {uploadingPdf ? (
                         <>
-                          <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-text-inverted" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          <svg
+                            className="text-text-inverted mr-2 -ml-1 h-4 w-4 animate-spin"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            ></circle>
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            ></path>
                           </svg>
                           Enviando PDF...
                         </>
                       ) : (
                         <>
-                          <Upload className="w-4 h-4 mr-2" />
+                          <Upload className="mr-2 h-4 w-4" />
                           Anexar Relatório PDF
                         </>
                       )}
@@ -1036,49 +1125,70 @@ export default function OrdemServicoDetalhe() {
               </div>
 
               {feedbackPdf && (
-                <div className={feedbackPdf.type === 'success' ? 'success flex items-center justify-between' : 'error flex items-center justify-between'}>
+                <div
+                  className={
+                    feedbackPdf.type === "success"
+                      ? "success flex items-center justify-between"
+                      : "error flex items-center justify-between"
+                  }
+                >
                   <span>{feedbackPdf.message}</span>
-                  <button onClick={() => setFeedbackPdf(null)} className="text-lg font-bold leading-none">&times;</button>
+                  <button
+                    onClick={() => setFeedbackPdf(null)}
+                    className="text-lg leading-none font-bold"
+                  >
+                    &times;
+                  </button>
                 </div>
               )}
 
               {carregandoPdfs ? (
-                <p className="text-text-muted m-0 text-sm" role="status">Carregando relatórios...</p>
+                <p className="text-text-muted m-0 text-sm" role="status">
+                  Carregando relatórios...
+                </p>
               ) : pdfs.length === 0 ? (
-                <div className="border-2 border-dashed border-border rounded-xl p-6 text-center space-y-2 bg-bg">
-                  <p className="text-sm font-semibold text-text">Nenhum relatório PDF anexado</p>
-                  <p className="text-xs text-muted">Envie o resultado dos testes para orientar as próximas equipes.</p>
+                <div className="border-border bg-bg space-y-2 rounded-xl border-2 border-dashed p-6 text-center">
+                  <p className="text-text text-sm font-semibold">Nenhum relatório PDF anexado</p>
+                  <p className="text-muted text-xs">
+                    Envie o resultado dos testes para orientar as próximas equipes.
+                  </p>
                 </div>
               ) : (
-                <div className="divide-y divide-border border border-border rounded-xl overflow-hidden bg-bg">
+                <div className="divide-border border-border bg-bg divide-y overflow-hidden rounded-xl border">
                   {pdfs.map((pdf) => (
-                    <div key={pdf.id} className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between hover:bg-bg-secondary transition-colors">
-                      <div className="flex items-center space-x-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-lg bg-danger-muted text-danger font-bold text-xs flex items-center justify-center shrink-0">
+                    <div
+                      key={pdf.id}
+                      className="hover:bg-bg-secondary flex flex-col gap-3 p-4 transition-colors sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex min-w-0 items-center space-x-3.5">
+                        <div className="bg-danger-muted text-danger flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xs font-bold">
                           PDF
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-text truncate" title={pdf.nome}>
+                          <p className="text-text truncate text-sm font-medium" title={pdf.nome}>
                             {pdf.nome}
                           </p>
-                          <p className="text-xs text-muted">
-                            Enviado em {pdf.data_envio} • <span className="font-medium text-text">{formatarTamanho(pdf.tamanho)}</span>
+                          <p className="text-muted text-xs">
+                            Enviado em {pdf.data_envio} •{" "}
+                            <span className="text-text font-medium">
+                              {formatarTamanho(pdf.tamanho)}
+                            </span>
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center space-x-2 shrink-0 sm:ml-4">
+                      <div className="flex shrink-0 items-center space-x-2 sm:ml-4">
                         <button
                           type="button"
                           onClick={() => void abrirRelatorio(pdf)}
-                          className="px-3 py-1.5 text-xs font-semibold text-text bg-secondary hover:bg-secondary-hover border border-border rounded-md transition shadow-sm inline-flex items-center gap-1.5"
+                          className="text-text bg-secondary hover:bg-secondary-hover border-border inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold shadow-sm transition"
                         >
                           Visualizar <ExternalLink size={13} />
                         </button>
                         <button
                           type="button"
                           onClick={() => void abrirRelatorio(pdf, true)}
-                          className="px-3 py-1.5 text-xs font-semibold text-text bg-secondary hover:bg-secondary-hover border border-border rounded-md transition shadow-sm inline-flex items-center gap-1.5"
+                          className="text-text bg-secondary hover:bg-secondary-hover border-border inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold shadow-sm transition"
                         >
                           Baixar <Download size={13} />
                         </button>
@@ -1092,9 +1202,7 @@ export default function OrdemServicoDetalhe() {
             {/* Detalhes */}
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <span className="text-text mb-1.5 block text-base font-semibold">
-                  Detalhes
-                </span>
+                <span className="text-text mb-1.5 block text-base font-semibold">Detalhes</span>
                 <div className="bg-primary-muted border-border rounded-lg border p-4 text-sm leading-6">
                   <p className="text-text m-0">
                     <span className="font-semibold">Criador:</span> {ordem.criador ?? "—"}
@@ -1149,18 +1257,27 @@ export default function OrdemServicoDetalhe() {
                 </button>
               </div>
               <div className="space-y-3">
-                {erroHistorico ? <p role="alert" className="text-danger text-sm">{erroHistorico}</p>
-                  : eventosPrevia.length === 0 ? <p className="text-text-muted text-sm">Nenhuma alteração registrada ainda.</p>
-                  : eventosPrevia.map((item) => (
-                  <CartaoHistorico
-                    key={item.historico_id}
-                    tipo={item.tipo_acao}
-                    titulo={tituloHistorico(item)}
-                    descricao={item.detalhes || `Status: ${item.os_status}${item.nome_time ? ` · Equipe: ${item.nome_time}` : ""}${item.data_limite ? ` · Prazo: ${formatarData(item.data_limite)}` : ""}`}
-                    usuario={item.usuario_email ?? "E-mail não identificado"}
-                    data={dataHistorico(item.data_historico)}
-                  />
-                ))}
+                {erroHistorico ? (
+                  <p role="alert" className="text-danger text-sm">
+                    {erroHistorico}
+                  </p>
+                ) : eventosPrevia.length === 0 ? (
+                  <p className="text-text-muted text-sm">Nenhuma alteração registrada ainda.</p>
+                ) : (
+                  eventosPrevia.map((item) => (
+                    <CartaoHistorico
+                      key={item.historico_id}
+                      tipo={item.tipo_acao}
+                      titulo={tituloHistorico(item)}
+                      descricao={
+                        item.detalhes ||
+                        `Status: ${item.os_status}${item.nome_time ? ` · Equipe: ${item.nome_time}` : ""}${item.data_limite ? ` · Prazo: ${formatarData(item.data_limite)}` : ""}`
+                      }
+                      usuario={item.usuario_email ?? "E-mail não identificado"}
+                      data={dataHistorico(item.data_historico)}
+                    />
+                  ))
+                )}
               </div>
               <PaginacaoHistorico
                 pagina={paginaHistorico}
@@ -1174,14 +1291,34 @@ export default function OrdemServicoDetalhe() {
 
       {modalFeedbackResumo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div role="dialog" aria-modal="true" aria-labelledby="titulo-feedback-resumo" className="border-border bg-bg text-text w-full max-w-md rounded-xl border p-6 shadow-2xl">
-            <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-full ${modalFeedbackResumo.tipo === "success" ? "bg-primary-muted text-primary" : "bg-danger/10 text-danger"}`}>
-              {modalFeedbackResumo.tipo === "success" ? <ClipboardList size={22} aria-hidden="true" /> : <AlertTriangle size={22} aria-hidden="true" />}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-feedback-resumo"
+            className="border-border bg-bg text-text w-full max-w-md rounded-xl border p-6 shadow-2xl"
+          >
+            <div
+              className={`mb-4 flex h-11 w-11 items-center justify-center rounded-full ${modalFeedbackResumo.tipo === "success" ? "bg-primary-muted text-primary" : "bg-danger/10 text-danger"}`}
+            >
+              {modalFeedbackResumo.tipo === "success" ? (
+                <ClipboardList size={22} aria-hidden="true" />
+              ) : (
+                <AlertTriangle size={22} aria-hidden="true" />
+              )}
             </div>
-            <h2 id="titulo-feedback-resumo" className="text-text m-0 text-xl font-bold">{modalFeedbackResumo.tipo === "success" ? "Resumo salvo" : "Não foi possível salvar"}</h2>
-            <p className={`${modalFeedbackResumo.tipo === "success" ? "text-text-muted" : "text-danger"} mt-2 mb-0 text-sm leading-6`} role={modalFeedbackResumo.tipo === "error" ? "alert" : "status"}>{modalFeedbackResumo.mensagem}</p>
+            <h2 id="titulo-feedback-resumo" className="text-text m-0 text-xl font-bold">
+              {modalFeedbackResumo.tipo === "success" ? "Resumo salvo" : "Não foi possível salvar"}
+            </h2>
+            <p
+              className={`${modalFeedbackResumo.tipo === "success" ? "text-text-muted" : "text-danger"} mt-2 mb-0 text-sm leading-6`}
+              role={modalFeedbackResumo.tipo === "error" ? "alert" : "status"}
+            >
+              {modalFeedbackResumo.mensagem}
+            </p>
             <div className="mt-6 flex justify-end">
-              <Button variant="primary" onClick={() => setModalFeedbackResumo(null)}>Entendi</Button>
+              <Button variant="primary" onClick={() => setModalFeedbackResumo(null)}>
+                Entendi
+              </Button>
             </div>
           </div>
         </div>
@@ -1227,7 +1364,7 @@ export default function OrdemServicoDetalhe() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="historico-modal-titulo"
-            className="border-border bg-bg text-text w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-xl border p-6 shadow-2xl md:p-8"
+            className="border-border bg-bg text-text max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-xl border p-6 shadow-2xl md:p-8"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-6 flex items-center justify-between gap-4">
@@ -1249,9 +1386,14 @@ export default function OrdemServicoDetalhe() {
               </button>
             </div>
             <div className="space-y-3">
-              {erroHistorico ? <p role="alert" className="text-danger text-sm">{erroHistorico}</p>
-                : eventosModal.length === 0 ? <p className="text-text-muted text-sm">Nenhuma alteração registrada ainda.</p>
-                : eventosModal.map((item) => (
+              {erroHistorico ? (
+                <p role="alert" className="text-danger text-sm">
+                  {erroHistorico}
+                </p>
+              ) : eventosModal.length === 0 ? (
+                <p className="text-text-muted text-sm">Nenhuma alteração registrada ainda.</p>
+              ) : (
+                eventosModal.map((item) => (
                   <CartaoHistorico
                     key={item.historico_id}
                     tipo={item.tipo_acao}
@@ -1260,7 +1402,8 @@ export default function OrdemServicoDetalhe() {
                     usuario={item.usuario_email ?? "E-mail não identificado"}
                     data={dataHistorico(item.data_historico)}
                   />
-                ))}
+                ))
+              )}
             </div>
             <PaginacaoHistorico
               pagina={paginaHistoricoModal}
@@ -1273,9 +1416,8 @@ export default function OrdemServicoDetalhe() {
 
       {/* MODAL DE EDIÇÃO DA O.S. */}
       {modalEdicaoAberto && (
-
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="border-border bg-bg text-text w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border p-6 shadow-2xl md:p-8">
+          <div className="border-border bg-bg text-text max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border p-6 shadow-2xl md:p-8">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-text text-xl font-bold">Editar Ordem de Serviço</h2>
               <button
@@ -1297,21 +1439,23 @@ export default function OrdemServicoDetalhe() {
 
             <form onSubmit={handleSalvarEdicao} className="space-y-6">
               {currentUser?.role === CARGOS.SUPER_USUARIO && (
-                <Select
+                <DropdownSelect
                   id="edit-os-status"
                   label="Status"
                   value={statusEdit}
-                  onChange={(event) => setStatusEdit(event.target.value as OrdemStatus)}
+                  onChange={(value) => setStatusEdit(value as OrdemStatus)}
+                  placeholder="Selecione o status"
+                  options={[
+                    { value: "aberta", label: "Aberta" },
+                    { value: "em andamento", label: "Em andamento" },
+                    { value: "teste", label: "Teste" },
+                    { value: "review", label: "Revisão" },
+                    { value: "verificacao", label: "Verificação" },
+                    { value: "bloqueado", label: "Bloqueado" },
+                    { value: "concluida", label: "Concluída" },
+                  ]}
                   required
-                >
-                  <option value="aberta">Aberta</option>
-                  <option value="em andamento">Em andamento</option>
-                  <option value="teste">Teste</option>
-                  <option value="review">Revisão</option>
-                  <option value="verificacao">Verificação</option>
-                  <option value="bloqueado">Bloqueado</option>
-                  <option value="concluida">Concluída</option>
-                </Select>
+                />
               )}
 
               <div className="grid grid-cols-1 gap-x-7 gap-y-6 md:grid-cols-3">
@@ -1331,26 +1475,20 @@ export default function OrdemServicoDetalhe() {
               </div>
 
               <div className="grid grid-cols-1 gap-x-7 gap-y-6 md:grid-cols-2">
-                <Select
+                <DropdownSelect
                   id="edit-os-time"
                   label="Time responsável"
                   value={timeResponsavelIdEdit}
-                  onChange={(event) => setTimeResponsavelIdEdit(event.target.value)}
+                  onChange={setTimeResponsavelIdEdit}
+                  placeholder={carregandoTimes ? "Carregando..." : "Selecione o time responsável"}
+                  options={
+                    !podeAlterarTimeResponsavel && ordem?.time
+                      ? [{ value: ordem.time.id, label: ordem.time.nome }]
+                      : times.map((time) => ({ value: time.id, label: time.nome_time }))
+                  }
                   disabled={!podeAlterarTimeResponsavel || carregandoTimes}
                   required
-                >
-                  {!podeAlterarTimeResponsavel && ordem?.time && (
-                    <option value={ordem.time.id}>{ordem.time.nome}</option>
-                  )}
-                  <option value="" hidden>
-                    {carregandoTimes ? "Carregando..." : "Selecione o time responsável"}
-                  </option>
-                  {times.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.nome_time}
-                    </option>
-                  ))}
-                </Select>
+                />
 
                 <Input
                   id="edit-os-prazo"
@@ -1363,13 +1501,11 @@ export default function OrdemServicoDetalhe() {
               </div>
 
               <div>
-                <label className="text-text mb-1.5 block text-sm font-semibold">
-                  Descrição
-                </label>
+                <label className="text-text mb-1.5 block text-sm font-semibold">Descrição</label>
                 <textarea
                   value={descricaoEdit}
                   onChange={(e) => setDescricaoEdit(e.target.value)}
-                  className="border-border bg-bg text-text w-full rounded-lg border p-3.5 text-sm leading-6 focus:ring-2 focus:ring-primary focus:outline-none"
+                  className="border-border bg-bg text-text focus:ring-primary w-full rounded-lg border p-3.5 text-sm leading-6 focus:ring-2 focus:outline-none"
                   rows={4}
                   placeholder="Descreva detalhadamente as instruções para a OS..."
                   required
@@ -1384,7 +1520,9 @@ export default function OrdemServicoDetalhe() {
               <CampoAnexos
                 anexos={anexosNovosEdit}
                 onChange={setAnexosNovosEdit}
-                existentes={(ordem?.anexos ?? []).filter((anexo) => !anexosRemovidosEdit.includes(anexo.id))}
+                existentes={(ordem?.anexos ?? []).filter(
+                  (anexo) => !anexosRemovidosEdit.includes(anexo.id),
+                )}
                 onRemoverExistente={(id) => setAnexosRemovidosEdit((atuais) => [...atuais, id])}
               />
 

@@ -23,6 +23,7 @@ const PERFIS_COM_ACESSO: Role[] = [
 
 // O superusuário consulta e edita todos os projetos (e cria O.S. dentro deles).
 const PERFIS_CONSULTA: Role[] = [...PERFIS_COM_ACESSO, CARGOS.SUPER_USUARIO];
+const PERFIS_EDITAM_PROJETO: Role[] = [CARGOS.GESTOR, CARGOS.COMERCIAL, CARGOS.SUPER_USUARIO];
 
 const PRIORIDADES = ["baixa", "media", "alta", "critica"] as const;
 const STATUS_PROJETO = ["aberto", "em_andamento", "concluido", "cancelado"] as const;
@@ -190,8 +191,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
     }
   });
 
-  // Mantém a alteração de status para todos os perfis que já podiam consultar projetos.
-  router.patch("/:projetoId/status", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+  router.patch("/:projetoId/status", requireRole(...PERFIS_EDITAM_PROJETO), async (req, res) => {
     const user = res.locals.user as User;
     const projetoId = String(req.params.projetoId);
     if (!/^\d+$/.test(projetoId)) {
@@ -509,7 +509,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
     }
   });
 
-  router.put("/:projetoId", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+  router.put("/:projetoId", requireRole(...PERFIS_EDITAM_PROJETO), async (req, res) => {
     const user = res.locals.user as User;
     const projetoId = String(req.params.projetoId);
 
@@ -683,7 +683,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
     return rows.length > 0;
   }
 
-  router.post("/:projetoId/anexos", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+  router.post("/:projetoId/anexos", requireRole(...PERFIS_EDITAM_PROJETO), async (req, res) => {
     const id = String(req.params.projetoId);
     const arquivos = validarAnexos(req.body?.anexos);
     if (typeof arquivos === "string") return res.status(400).json({ message: arquivos });
@@ -711,7 +711,7 @@ router.get("/vendedores", requireRole(...PERFIS_CONSULTA), async (_req, res) => 
     }
   });
 
-  router.delete("/:projetoId/anexos/:anexoId", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+  router.delete("/:projetoId/anexos/:anexoId", requireRole(...PERFIS_EDITAM_PROJETO), async (req, res) => {
     const id = String(req.params.projetoId);
     try {
       if (!(await itemVisivel(res.locals.user as User, id))) {

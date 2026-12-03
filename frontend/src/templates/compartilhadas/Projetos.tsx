@@ -1,4 +1,3 @@
-import { CARGOS } from "@/cargos";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
@@ -17,14 +16,14 @@ import SeletorStatusProjeto from "./SeletorStatusProjeto";
 import AlternarVisualizacao, { useModoVisualizacao } from "./AlternarVisualizacao";
 import FiltroItens from "./FiltroItens";
 import { STATUS_PROJETO_LABEL } from "./osEstilos";
+import { podeEditarProjeto as usuarioPodeEditarProjeto } from "./permissoesItens";
 
 const ITENS_POR_PAGINA = 10;
 
 export default function Projetos() {
   const navigate = useNavigate();
   const [modo, setModo] = useModoVisualizacao("projetos");
-  // Mantém a permissão de status existente para todos que já acessam projetos.
-  const podeAlterarStatus = getCurrentUser()?.role !== CARGOS.SUPORTE;
+  const podeAlterarStatus = usuarioPodeEditarProjeto(getCurrentUser()?.role);
 
   const [projetos, setProjetos] = useState<ProjetoResumo[]>([]);
   const [filtros, setFiltros] = useState({ status: "", prioridade: "" });

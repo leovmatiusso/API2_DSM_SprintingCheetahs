@@ -101,10 +101,10 @@ export default function HistoricoAtividade() {
       <div className="mx-auto w-full max-w-[1320px]">
         <section className="mb-6 flex items-center gap-3 sm:mb-8 sm:gap-4">
           <div className="bg-primary-muted text-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-full sm:h-16 sm:w-16">
-            <Activity size={28} />
+            <Activity size={32} />
           </div>
           <div>
-            <h1 className="text-text m-0 text-xl leading-tight font-bold sm:text-2xl md:text-[32px]">
+            <h1 className="text-text m-0 text-2xl leading-tight font-bold">
               Histórico de atividade
             </h1>
             <p className="text-text-muted mt-1 mb-0 text-sm md:text-base">

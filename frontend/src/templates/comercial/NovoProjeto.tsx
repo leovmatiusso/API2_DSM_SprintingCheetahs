@@ -6,7 +6,7 @@ import { createProjeto, getVendedores } from "@/api";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 
 import CampoAnexos, { anexosParaPayload } from "../compartilhadas/CampoAnexos";
 import type { AnexoForm } from "../compartilhadas/CampoAnexos";
@@ -62,6 +62,14 @@ export default function NovoProjeto() {
 
     if (!prioridade) {
       setErro("Selecione a prioridade.");
+      return;
+    }
+    if (!vendedor) {
+      setErro("Selecione o vendedor.");
+      return;
+    }
+    if (!tipoSistema) {
+      setErro("Selecione o tipo de sistema.");
       return;
     }
 
@@ -136,45 +144,31 @@ export default function NovoProjeto() {
             />
           </div>
 
-          <Select
+          <DropdownSelect
             id="vendedor"
             label="Vendedor"
             value={vendedor}
-            onChange={(event) => setVendedor(event.target.value)}
+            onChange={setVendedor}
+            placeholder={carregandoVendedores ? "Carregando..." : "Selecione o vendedor"}
+            options={vendedores.map((v) => ({ value: v.nome, label: v.nome }))}
             disabled={carregandoVendedores}
             required
-          >
-            <option value="" hidden>
-              {carregandoVendedores ? "Carregando..." : "Selecione o vendedor"}
-            </option>
-            {vendedores.map((v) => (
-              <option key={v.id_usuario} value={v.nome}>
-                {v.nome}
-              </option>
-            ))}
-          </Select>
+          />
 
           <SeletorPrioridade value={prioridade} onChange={setPrioridade} />
         </div>
 
         {/* LINHA 2: tipo de sistema e datas */}
         <div className="mt-6 grid grid-cols-1 gap-x-7 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
-          <Select
+          <DropdownSelect
             id="tipo-sistema"
             label="Tipo de sistema"
             value={tipoSistema}
-            onChange={(event) => setTipoSistema(event.target.value)}
+            onChange={setTipoSistema}
+            placeholder="Selecione o tipo de sistema"
+            options={TIPOS_SISTEMA.map((tipo) => ({ value: tipo, label: tipo }))}
             required
-          >
-            <option value="" hidden>
-              Selecione o tipo de sistema
-            </option>
-            {TIPOS_SISTEMA.map((tipo) => (
-              <option key={tipo} value={tipo}>
-                {tipo}
-              </option>
-            ))}
-          </Select>
+          />
 
           <Input
             id="data-assinatura"

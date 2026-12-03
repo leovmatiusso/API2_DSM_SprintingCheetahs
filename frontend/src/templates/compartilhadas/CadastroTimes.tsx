@@ -9,9 +9,9 @@ import { createTime, getUsers } from "@/api";
 import { getCurrentUser } from "@/auth";
 
 import type { User } from "@/types";
-import { CARGOS, DEPARTAMENTOS, type Departamento } from "@/cargos";
+import { DEPARTAMENTOS, type Departamento } from "@/cargos";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 
 const equipes: {
   value: Departamento;
@@ -89,10 +89,7 @@ export default function CadastroTimes({
     setPessoasVinculadas(pessoasVinculadas.filter((item) => item !== id));
   }
 
-  // Comercial e suporte não pertencem a times
-  const usuariosElegiveis = users.filter(
-    (user) => user.role !== CARGOS.COMERCIAL && user.role !== CARGOS.SUPORTE,
-  );
+  const usuariosElegiveis = users;
 
   function getUser(id: string) {
     return users.find((user) => user.id === id);
@@ -168,58 +165,39 @@ export default function CadastroTimes({
             required
           />
 
-          <Select
+          <DropdownSelect
             value={departamento}
-            onChange={(e) => setDepartamento(DEPARTAMENTOS.find((value) => value === e.target.value) ?? "")}
+            onChange={(value) => setDepartamento(DEPARTAMENTOS.find((option) => option === value) ?? "")}
+            placeholder="Selecione um departamento"
+            options={equipes}
             required
             label="Departamento relacionado"
-          >
-            <option value="" hidden>
-              Selecione um departamento
-            </option>
-            {equipes.map((equipe) => (
-              <option key={equipe.value} value={equipe.value}>
-                {equipe.label}
-              </option>
-            ))}
-          </Select>
+          />
 
-          <Select
+          <DropdownSelect
             value={responsavelId}
-            onChange={(e) => definirResponsavel(e.target.value)}
+            onChange={definirResponsavel}
+            placeholder={loadingUsers ? "Carregando usuários..." : "Selecione um usuário"}
+            options={usuariosElegiveis.map((user) => ({
+              value: user.id,
+              label: `${user.name} — ${user.email}`,
+            }))}
             required
             label="Pessoa responsável"
             disabled={loadingUsers}
-          >
-            <option value="">
-              {loadingUsers ? "Carregando usuários..." : "Selecione um usuário"}
-            </option>
-            {usuariosElegiveis.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.name} — {user.email}
-              </option>
-            ))}
-          </Select>
+          />
 
           <div>
-            <Select
+            <DropdownSelect
               value=""
-              onChange={(e) => adicionarPessoa(e.target.value)}
+              onChange={adicionarPessoa}
+              placeholder={loadingUsers ? "Carregando usuários..." : "Selecione um usuário para adicionar"}
+              options={usuariosElegiveis
+                .filter((user) => !pessoasVinculadas.includes(user.id))
+                .map((user) => ({ value: user.id, label: `${user.name} — ${user.email}` }))}
               label="Pessoas vinculadas"
               disabled={loadingUsers}
-            >
-              <option hidden value="">
-                Selecione um usuário para adicionar
-              </option>
-
-              {usuariosElegiveis
-                .filter((user) => !pessoasVinculadas.includes(user.id))
-                .map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.name} — {user.email}
-                  </option>
-                ))}
-            </Select>
+            />
 
             <div className="mt-2 flex min-h-7 flex-wrap gap-2">
               {pessoasVinculadas.length === 0 ? (

@@ -32,6 +32,7 @@ const PERFIS_COM_ACESSO: Role[] = [
 const TIPOS = ["preventiva", "corretiva", "adaptativa", "evolutiva"] as const;
 // O superusuário consulta e edita todas as manutenções (e cria O.S. dentro delas).
 const PERFIS_CONSULTA: Role[] = [...PERFIS_COM_ACESSO, CARGOS.SUPER_USUARIO];
+const PERFIS_EDITAM_MANUTENCAO: Role[] = [CARGOS.GESTOR, CARGOS.SUPORTE, CARGOS.SUPER_USUARIO];
 
 const PRIORIDADES = ["baixa", "media", "alta", "critica"] as const;
 const STATUS_MANUTENCAO = ["aberta", "em_andamento", "concluida", "cancelada"] as const;
@@ -452,7 +453,7 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
     }
   });
 
-  router.put("/:manutencaoId", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+  router.put("/:manutencaoId", requireRole(...PERFIS_EDITAM_MANUTENCAO), async (req, res) => {
     const user = res.locals.user as User;
     const manutencaoId = String(req.params.manutencaoId);
 
@@ -661,7 +662,7 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
     return rows.length > 0;
   }
 
-  router.post("/:manutencaoId/anexos", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+  router.post("/:manutencaoId/anexos", requireRole(...PERFIS_EDITAM_MANUTENCAO), async (req, res) => {
     const id = String(req.params.manutencaoId);
     const arquivos = validarAnexos(req.body?.anexos);
     if (typeof arquivos === "string") return res.status(400).json({ message: arquivos });
@@ -689,7 +690,7 @@ export function createManutencoesRouter(requireRole: RequireRole): Router {
     }
   });
 
-  router.delete("/:manutencaoId/anexos/:anexoId", requireRole(...PERFIS_CONSULTA), async (req, res) => {
+  router.delete("/:manutencaoId/anexos/:anexoId", requireRole(...PERFIS_EDITAM_MANUTENCAO), async (req, res) => {
     const id = String(req.params.manutencaoId);
     try {
       if (!(await itemVisivel(res.locals.user as User, id))) {

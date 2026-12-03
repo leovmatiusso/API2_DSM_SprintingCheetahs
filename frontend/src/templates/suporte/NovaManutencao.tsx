@@ -6,7 +6,7 @@ import { createManutencao, getProjetosParaManutencao } from "@/api";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import DropdownSelect from "@/components/ui/DropdownSelect";
 
 import CampoAnexos, { anexosParaPayload } from "../compartilhadas/CampoAnexos";
 import type { AnexoForm } from "../compartilhadas/CampoAnexos";
@@ -161,42 +161,31 @@ export default function NovaManutencao() {
         <div className="mt-6 grid grid-cols-1 gap-x-7 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
           <SeletorPrioridade value={prioridade} onChange={setPrioridade} />
 
-          <Select
+          <DropdownSelect
             id="tipo-manutencao"
             label="Tipo de manutenção"
             value={tipo}
-            onChange={(event) => setTipo(event.target.value as TipoManutencao | "")}
+            onChange={(value) => setTipo(value as TipoManutencao | "")}
+            placeholder="Selecione"
+            options={TIPOS_MANUTENCAO.map((item) => ({ value: item.value, label: item.label }))}
             required
-          >
-            <option value="" hidden>
-              Selecione
-            </option>
-            {TIPOS_MANUTENCAO.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </Select>
+          />
 
-          <Select
+          <DropdownSelect
             id="projeto"
             label="Projeto"
             value={projetoId}
-            onChange={(event) => {
-              const id = event.target.value;
-              setProjetoId(id);
-            }}
+            onChange={setProjetoId}
+            placeholder={carregandoProjetos ? "Carregando..." : "Sem projeto vinculado"}
+            options={[
+              { value: "", label: "Sem projeto vinculado" },
+              ...projetos.map((projeto) => ({
+                value: String(projeto.id_projeto),
+                label: projeto.nome,
+              })),
+            ]}
             disabled={carregandoProjetos}
-          >
-            <option value="">
-              {carregandoProjetos ? "Carregando..." : "Sem projeto vinculado"}
-            </option>
-            {projetos.map((projeto) => (
-              <option key={projeto.id_projeto} value={String(projeto.id_projeto)}>
-                {projeto.nome}
-              </option>
-            ))}
-          </Select>
+          />
 
           <Input
             id="data-limite"
