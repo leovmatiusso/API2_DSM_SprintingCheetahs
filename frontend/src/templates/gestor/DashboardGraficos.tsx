@@ -37,7 +37,15 @@ const DEPARTAMENTOS = [
   { chave: "monitoramento", rotulo: "Monitoramento", cor: "var(--rosa-300)" },
 ] as const;
 
-export function DistribuicaoDepartamentos({ ordens }: { ordens: OrdemServicoResumo[] }) {
+export function DistribuicaoDepartamentos({
+  ordens,
+  titulo = "Distribuição de OS por departamento",
+  subtitulo = "Total de OS por departamento",
+}: {
+  ordens: OrdemServicoResumo[];
+  titulo?: string;
+  subtitulo?: string;
+}) {
   // Conta as ordens reais, agrupadas pelo departamento responsável.
   const conhecidos = DEPARTAMENTOS.map((departamento) => ({
     ...departamento,
@@ -68,7 +76,7 @@ export function DistribuicaoDepartamentos({ ordens }: { ordens: OrdemServicoResu
   let deslocamento = 0;
 
   return (
-    <Painel titulo="Distribuição de OS por departamento" subtitulo="Total de OS por departamento">
+    <Painel titulo={titulo} subtitulo={subtitulo}>
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-around">
         <div
           className="relative size-36 shrink-0"
@@ -143,22 +151,80 @@ const STATUS_OS: { chave: OrdemServicoResumo["status"]; rotulo: string; cor: str
   { chave: "bloqueado", rotulo: "Bloqueada", cor: "bg-danger" },
 ];
 
-export function StatusOrdens({ titulo, ordens }: { titulo: string; ordens: OrdemServicoResumo[] }) {
+// Mostra cada estado como uma barra horizontal com escala comum.
+export function StatusOrdensHorizontal({
+  titulo,
+  subtitulo = "Total de OS por estado",
+  ordens,
+}: {
+  titulo: string;
+  subtitulo?: string;
+  ordens: OrdemServicoResumo[];
+}) {
+  const dados = STATUS_OS.map((item) => ({
+    ...item,
+    total: ordens.filter((os) => os.status === item.chave).length,
+  }));
+  const maiorTotal = Math.max(0, ...dados.map((item) => item.total));
+  const escala = Math.max(10, Math.ceil(maiorTotal / 10) * 10);
+
+  return (
+    <Painel titulo={titulo} subtitulo={subtitulo} contentClassName="px-4 py-5 sm:px-6">
+      <div className="space-y-2.5" role="img" aria-label={titulo}>
+        {dados.map((item) => (
+          <div
+            key={item.chave}
+            className="grid grid-cols-[6.25rem_minmax(0,1fr)_2rem] items-center gap-2 sm:grid-cols-[7rem_minmax(0,1fr)_2.5rem] sm:gap-3"
+          >
+            <span className="text-text-muted truncate text-xs sm:text-sm">{item.rotulo}</span>
+            <div className="h-6 min-w-0">
+              <div
+                className={`h-full min-w-0 rounded-r-sm ${item.cor}`}
+                style={{ width: `${(item.total / escala) * 100}%` }}
+                aria-hidden="true"
+              />
+            </div>
+            <span className="text-text text-xs sm:text-sm">{item.total}</span>
+          </div>
+        ))}
+
+        <div className="grid grid-cols-[6.25rem_minmax(0,1fr)_2rem] gap-2 sm:grid-cols-[7rem_minmax(0,1fr)_2.5rem] sm:gap-3">
+          <span aria-hidden="true" />
+          <div className="border-border flex h-2 justify-between border-b">
+            {Array.from({ length: 11 }, (_, indice) => (
+              <span key={indice} className="border-border h-2 border-l" aria-hidden="true" />
+            ))}
+          </div>
+          <span aria-hidden="true" />
+        </div>
+      </div>
+    </Painel>
+  );
+}
+
+export function StatusOrdens({
+  titulo,
+  subtitulo = "Total de OS por estado",
+  ordens,
+}: {
+  titulo: string;
+  subtitulo?: string;
+  ordens: OrdemServicoResumo[];
+}) {
   const maximo = Math.max(
     1,
     ...STATUS_OS.map((item) => ordens.filter((os) => os.status === item.chave).length),
   );
 
   return (
-    <Painel titulo={titulo} subtitulo="Total de OS por estado">
+    <Painel titulo={titulo} subtitulo={subtitulo}>
       <div className="space-y-2.5">
         {STATUS_OS.map((item) => {
           const total = ordens.filter((os) => os.status === item.chave).length;
 
           return (
             <div key={item.chave}>
-
-              <div className=" flex items-center gap-1 text-sm">
+              <div className="flex items-center gap-1 text-sm">
                 <span className={`size-2.5 shrink-0 rounded-full ${item.cor}`} />
                 <span>{item.rotulo}</span>
               </div>
@@ -172,7 +238,6 @@ export function StatusOrdens({ titulo, ordens }: { titulo: string; ordens: Ordem
                 </div>
                 <strong className="w-7 text-right text-sm">{total}</strong>
               </div>
-
             </div>
           );
         })}
@@ -228,7 +293,6 @@ export function ComparativoItens({
                 { label: "Projetos", valor: item.projetos, cor: "bg-primary" },
                 { label: "Manutenções", valor: item.manutencoes, cor: "bg-[var(--secondary-700)]" },
               ].map((barra) => (
-
                 <div
                   key={barra.label}
                   className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
@@ -244,7 +308,6 @@ export function ComparativoItens({
                   />
                 </div>
               ))}
-              
             </div>
             <div className="text-text-muted mt-2 flex justify-around gap-1 text-center text-[10px]">
               <span>Projetos</span>
@@ -253,7 +316,6 @@ export function ComparativoItens({
           </div>
         ))}
       </div>
-
     </Painel>
   );
 }
