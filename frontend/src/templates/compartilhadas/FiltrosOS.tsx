@@ -45,24 +45,6 @@ export function aplicarFiltros(ordens: OrdemServicoResumo[], filtros: FiltrosOrd
   );
 }
 
-function rotuloDepartamento(departamento: string): string {
-  const semAcentos = departamento
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("pt-BR");
-  const rotulos: Record<string, string> = {
-    implantacao: "Implantação",
-    producao: "Produção",
-  };
-  return (
-    rotulos[semAcentos] ??
-    (departamento
-      ? departamento.charAt(0).toLocaleUpperCase("pt-BR") +
-        departamento.slice(1).toLocaleLowerCase("pt-BR")
-      : departamento)
-  );
-}
-
 // Botão "Filtrar" com o painel de filtros e os filtros ativos em destaque (removíveis).
 export default function FiltrosOS({
   ordens,
@@ -172,7 +154,7 @@ export default function FiltrosOS({
                 value={rascunho.departamento}
                 opcoes={departamentos.map((d) => ({
                   value: d,
-                  label: rotuloDepartamento(d),
+                  label: d,
                 }))}
                 onChange={(v) => setRascunho({ ...rascunho, departamento: v })}
               />

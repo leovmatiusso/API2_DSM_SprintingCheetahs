@@ -1,4 +1,4 @@
-// src/pages/Login.tsx (ajuste o caminho ao seu projeto)
+import { CARGOS } from "@/cargos";
 import "@/style/Login.css";
 import { FormEvent, KeyboardEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -79,7 +79,7 @@ export default function Login() {
       const result = await login(email, password);
       saveSession(result);
 
-      if (result.user.role === "gestor") {
+      if (result.user.role === CARGOS.GESTOR) {
         navigate("/dashboard/gestor", { replace: true });
       } else {
         navigate("/dashboard", { replace: true });

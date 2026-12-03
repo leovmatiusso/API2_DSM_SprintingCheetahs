@@ -1,5 +1,6 @@
-export type Role =
-  "superusuario" | "gestor" | "comercial" | "suporte" | "producao" | "software" | "implantacao" | "monitoramento";
+import type { Departamento, Role } from "./cargos";
+
+export type { Role } from "./cargos";
 
 export interface User {
   id: string;
@@ -13,7 +14,7 @@ export interface User {
 export interface Time {
   id: string;
   nome_time: string;
-  departamento: string;
+  departamento: Departamento;
   responsavel_id: string | null;
   responsavel: User | null;
   pessoasVinculadas: User[];

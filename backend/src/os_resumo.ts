@@ -1,3 +1,4 @@
+import { CARGOS } from "./cargos.js";
 import { Router } from "express";
 import type { RequestHandler } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
@@ -38,14 +39,14 @@ type RequireRole = (...roles: Role[]) => RequestHandler;
 
 // A permissão real é "ser o líder do time da O.S."; o requireRole só garante o login.
 const TODOS_OS_PERFIS: Role[] = [
-  "superusuario",
-  "gestor",
-  "comercial",
-  "suporte",
-  "producao",
-  "software",
-  "implantacao",
-  "monitoramento",
+  CARGOS.SUPER_USUARIO,
+  CARGOS.GESTOR,
+  CARGOS.COMERCIAL,
+  CARGOS.SUPORTE,
+  CARGOS.PRODUCAO,
+  CARGOS.SOFTWARE,
+  CARGOS.IMPLANTACAO,
+  CARGOS.MONITORAMENTO,
 ];
 
 export type ResultadoValidacaoResumo = { resumo: string } | { erro: string };

@@ -1,3 +1,4 @@
+import { CARGOS } from "./cargos.js";
 import { Router } from "express";
 import type { RequestHandler } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
@@ -25,7 +26,7 @@ type RequireRole = (...roles: Role[]) => RequestHandler;
 
 export type OrigemOS = "projeto" | "manutencao";
 
-const PERFIS_QUE_EXCLUEM: Role[] = ["gestor", "superusuario", "comercial", "suporte"];
+const PERFIS_QUE_EXCLUEM: Role[] = [CARGOS.GESTOR, CARGOS.SUPER_USUARIO, CARGOS.COMERCIAL, CARGOS.SUPORTE];
 
 export const MENSAGEM_EXCLUSAO_SEM_PERMISSAO = "Você não tem permissão para excluir esta OS.";
 export const MENSAGEM_EXCLUSAO_CONCLUIDA =
@@ -76,7 +77,7 @@ export function createOsExclusaoRouter(requireRole: RequireRole): Router {
 
   router.delete(
     "/:osId",
-    requireRole("gestor", "comercial", "suporte", "superusuario", "producao", "software", "implantacao", "monitoramento"),
+    requireRole(CARGOS.GESTOR, CARGOS.COMERCIAL, CARGOS.SUPORTE, CARGOS.SUPER_USUARIO, CARGOS.PRODUCAO, CARGOS.SOFTWARE, CARGOS.IMPLANTACAO, CARGOS.MONITORAMENTO),
     async (req, res) => {
     const user = res.locals.user as User;
     const osId = String(req.params.osId);

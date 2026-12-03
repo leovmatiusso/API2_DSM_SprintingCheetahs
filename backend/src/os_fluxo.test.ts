@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { validarTransicaoOS } from "./os_fluxo.js";
+import { CARGOS } from "./cargos.js";
+import { isTimeMonitoramento, isTimeSoftware, validarTransicaoOS } from "./os_fluxo.js";
 
 test("qualquer usuário pode encaminhar uma OS ativa para Review", () => {
   assert.equal(validarTransicaoOS("aberta", "review", false), null);
@@ -75,8 +76,14 @@ test("OS em verificação não muda de status pela rota comum", () => {
 });
 
 test("identifica times de software pelo departamento", () => {
-  assert.equal(isTimeSoftware("software"), true);
-  assert.equal(isTimeSoftware("Software"), true);
-  assert.equal(isTimeSoftware("producao"), false);
+  assert.equal(isTimeSoftware(CARGOS.SOFTWARE), true);
+  assert.equal(isTimeSoftware(CARGOS.SOFTWARE.toLowerCase()), false);
+  assert.equal(isTimeSoftware(CARGOS.PRODUCAO), false);
   assert.equal(isTimeSoftware(null), false);
+});
+
+test("identifica o time de monitoramento pelo valor exato do departamento", () => {
+  assert.equal(isTimeMonitoramento(CARGOS.MONITORAMENTO), true);
+  assert.equal(isTimeMonitoramento(CARGOS.MONITORAMENTO.toLowerCase()), false);
+  assert.equal(isTimeMonitoramento(null), false);
 });

@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
@@ -86,8 +87,8 @@ export default function OrdemTicket({
       status={status}
       responsavelDoTime={responsavelDoTime}
       timeMonitoramento={isTimeMonitoramento(os.departamento)}
-      superusuario={currentUser?.role === "superusuario"}
-      suporteManutencao={currentUser?.role === "suporte" && os.manutencao_id !== null}
+      superusuario={currentUser?.role === CARGOS.SUPER_USUARIO}
+      suporteManutencao={currentUser?.role === CARGOS.SUPORTE && os.manutencao_id !== null}
       disabled={salvando}
       onChange={alterarStatus}
     />

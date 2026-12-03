@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { CARGOS } from "./cargos.js";
 import type { RequestHandler } from "express";
 import type { RowDataPacket } from "mysql2";
 
@@ -8,14 +9,14 @@ import type { Role, User } from "./users.js";
 type RequireRole = (...roles: Role[]) => RequestHandler;
 
 const PERFIS_COM_DASHBOARD: Role[] = [
-  "superusuario",
-  "gestor",
-  "comercial",
-  "suporte",
-  "producao",
-  "software",
-  "implantacao",
-  "monitoramento",
+  CARGOS.SUPER_USUARIO,
+  CARGOS.GESTOR,
+  CARGOS.COMERCIAL,
+  CARGOS.SUPORTE,
+  CARGOS.PRODUCAO,
+  CARGOS.SOFTWARE,
+  CARGOS.IMPLANTACAO,
+  CARGOS.MONITORAMENTO,
 ];
 
 export function createDashboardRouter(requireRole: RequireRole): Router {
@@ -32,37 +33,33 @@ export function createDashboardRouter(requireRole: RequireRole): Router {
       let filtroProjetos = "";
       let filtroManutencoes = "";
 
-      if (user.role === "comercial") {
+      if (user.role === CARGOS.COMERCIAL) {
         filtroOS = "WHERE o.projeto_id IS NOT NULL";
-      } else if (user.role === "suporte") {
+      } else if (user.role === CARGOS.SUPORTE) {
         filtroOS = "WHERE o.manutencao_id IS NOT NULL";
-      } else if (user.role !== "gestor" && user.role !== "superusuario") {
+      } else if (user.role !== CARGOS.GESTOR && user.role !== CARGOS.SUPER_USUARIO) {
         if (user.time_id !== null) {
           const timeId = Number(user.time_id);
           filtroOS = "WHERE o.id_time_responsavel = ?";
           paramsOS.push(timeId);
 
-          if (user.role !== "comercial") {
-            filtroProjetos = `WHERE EXISTS (
-              SELECT 1 FROM os ox
-               WHERE ox.projeto_id = p.projeto_id
-                 AND ox.id_time_responsavel = ?
-            )`;
-            paramsProjeto.push(timeId);
-          }
-          if (user.role !== "suporte") {
-            filtroManutencoes = `WHERE EXISTS (
-              SELECT 1 FROM os ox
-               WHERE ox.manutencao_id = m.manutencao_id
-                 AND ox.id_time_responsavel = ?
-            )`;
-            paramsManutencao.push(timeId);
-          }
+          filtroProjetos = `WHERE EXISTS (
+            SELECT 1 FROM os ox
+             WHERE ox.projeto_id = p.projeto_id
+               AND ox.id_time_responsavel = ?
+          )`;
+          paramsProjeto.push(timeId);
+          filtroManutencoes = `WHERE EXISTS (
+            SELECT 1 FROM os ox
+             WHERE ox.manutencao_id = m.manutencao_id
+               AND ox.id_time_responsavel = ?
+          )`;
+          paramsManutencao.push(timeId);
         } else {
           // OS e registros de outros times não ficam visíveis para usuário sem time.
           filtroOS = "WHERE 1 = 0";
-          if (user.role !== "comercial") filtroProjetos = "WHERE 1 = 0";
-          if (user.role !== "suporte") filtroManutencoes = "WHERE 1 = 0";
+          filtroProjetos = "WHERE 1 = 0";
+          filtroManutencoes = "WHERE 1 = 0";
         }
       }
 
@@ -110,10 +107,10 @@ export function createDashboardRouter(requireRole: RequireRole): Router {
       const abertas = contagemManutencoes.get("aberta") ?? 0;
       const manutencoesAndamento = contagemManutencoes.get("em andamento") ?? 0;
       const porDepartamento = {
-        producao: os.filter((ordem) => ordem.departamento?.toLowerCase().includes("produção") || ordem.departamento?.toLowerCase().includes("producao")).length,
-        software: os.filter((ordem) => ordem.departamento?.toLowerCase().includes("software")).length,
-        monitoramento: os.filter((ordem) => ordem.departamento?.toLowerCase().includes("monitoramento")).length,
-        implantacao: os.filter((ordem) => ordem.departamento?.toLowerCase().includes("implantação") || ordem.departamento?.toLowerCase().includes("implantacao")).length,
+        producao: os.filter((ordem) => ordem.departamento === CARGOS.PRODUCAO).length,
+        software: os.filter((ordem) => ordem.departamento === CARGOS.SOFTWARE).length,
+        monitoramento: os.filter((ordem) => ordem.departamento === CARGOS.MONITORAMENTO).length,
+        implantacao: os.filter((ordem) => ordem.departamento === CARGOS.IMPLANTACAO).length,
       };
       const porPrioridade = {
         baixa: os.filter((ordem) => ordem.prioridade?.toLowerCase() === "baixa").length,

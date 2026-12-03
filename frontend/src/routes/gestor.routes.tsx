@@ -1,3 +1,4 @@
+import { CARGOS } from "@/cargos";
 import { Route } from "react-router-dom";
 
 import Modulo from "@/templates/Modulo";
@@ -6,7 +7,7 @@ import Dashboard from "@/templates/gestor/Dashboard";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 export const gestorRoutes = (
-  <Route element={<ProtectedRoute allowedRoles={["gestor", "superusuario"]} />}>
+  <Route element={<ProtectedRoute allowedRoles={[CARGOS.GESTOR, CARGOS.SUPER_USUARIO]} />}>
     <Route path="/dashboard/gestor" element={<Dashboard />} />
 
     <Route
